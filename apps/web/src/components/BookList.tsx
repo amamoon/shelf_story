@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import type { Book } from '../books';
+import { formatDate } from '../dates';
 
 export function BookCover({ book, size = 'small' }: { book: Pick<Book, 'coverUrl' | 'title'>; size?: 'small' | 'large' }) {
   return book.coverUrl ? (
@@ -22,6 +23,7 @@ export function BookList({ books, empty }: { books: Book[]; empty: string }) {
             <span>
               <strong>{book.title}</strong>
               {book.authors && <span className="muted">{book.authors}</span>}
+              {book.onLoanUntil && <span className="tag tag-loan">On loan until {formatDate(book.onLoanUntil)}</span>}
               {!book.lendable && <span className="tag">Not lendable</span>}
             </span>
           </Link>

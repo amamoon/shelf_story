@@ -19,6 +19,10 @@ export function loadConfig() {
       host: process.env.BOOKS_SERVICE_HOST ?? '127.0.0.1',
       port: Number(process.env.BOOKS_SERVICE_PORT ?? 4002),
     },
+    loansService: {
+      host: process.env.LOANS_SERVICE_HOST ?? '127.0.0.1',
+      port: Number(process.env.LOANS_SERVICE_PORT ?? 4003),
+    },
   };
 }
 

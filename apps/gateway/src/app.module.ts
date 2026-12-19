@@ -5,9 +5,11 @@ import { Module } from '@nestjs/common';
 import { GraphQLModule } from '@nestjs/graphql';
 import { ClientProxyFactory, Transport } from '@nestjs/microservices';
 import { PassportModule } from '@nestjs/passport';
-import { AUTH_SERVICE, AuthResolver } from './auth/auth.resolver.js';
+import { AuthResolver } from './auth/auth.resolver.js';
 import { JwtStrategy } from './auth/jwt.strategy.js';
-import { BOOKS_SERVICE, BooksResolver } from './books/books.resolver.js';
+import { BooksResolver } from './books/books.resolver.js';
+import { AUTH_SERVICE, BOOKS_SERVICE, LOANS_SERVICE } from './common/services.js';
+import { LoansResolver } from './loans/loans.resolver.js';
 import { GATEWAY_CONFIG, type GatewayConfig } from './config.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -38,9 +40,15 @@ export class AppModule {
           useFactory: () =>
             ClientProxyFactory.create({ transport: Transport.TCP, options: config.booksService }),
         },
+        {
+          provide: LOANS_SERVICE,
+          useFactory: () =>
+            ClientProxyFactory.create({ transport: Transport.TCP, options: config.loansService }),
+        },
         JwtStrategy,
         AuthResolver,
         BooksResolver,
+        LoansResolver,
       ],
     })
     class ConfiguredAppModule {}

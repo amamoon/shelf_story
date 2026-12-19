@@ -1,0 +1,17 @@
+{
+  "name": "e2e",
+  "projectType": "application",
+  "sourceRoot": "apps/e2e/src",
+  "implicitDependencies": ["auth", "books", "loans", "gateway"],
+  "targets": {
+    "e2e": {
+      "executor": "nx:run-commands",
+      "dependsOn": [{ "projects": ["auth", "books", "loans", "gateway"], "target": "build" }],
+      "options": { "command": "vitest run", "cwd": "apps/e2e" }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": { "command": "tsc -p apps/e2e/tsconfig.json --noEmit" }
+    }
+  }
+}

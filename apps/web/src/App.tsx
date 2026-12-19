@@ -6,6 +6,7 @@ import { AddBookPage } from './pages/AddBookPage';
 import { BookPage } from './pages/BookPage';
 import { FriendsPage } from './pages/FriendsPage';
 import { InvitePage } from './pages/InvitePage';
+import { LoansPage } from './pages/LoansPage';
 import { LoginPage } from './pages/LoginPage';
 import { MemberShelfPage } from './pages/MemberShelfPage';
 import { MyShelfPage } from './pages/MyShelfPage';
@@ -31,6 +32,7 @@ export function App() {
         <Route index element={<MyShelfPage />} />
         <Route path="books/new" element={<AddBookPage />} />
         <Route path="books/:id" element={<BookPage />} />
+        <Route path="loans" element={<LoansPage />} />
         <Route path="friends" element={<FriendsPage />} />
         <Route path="friends/:id" element={<MemberShelfPage />} />
       </Route>

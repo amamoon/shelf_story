@@ -303,3 +303,106 @@ button.danger-text {
 .book-row .muted {
   font-size: 0.875rem;
 }
+
+.tag-loan {
+  background: #fdf3d8;
+  color: #7a5b00;
+}
+
+.tag-overdue {
+  background: #fde4e1;
+  color: #b42318;
+  font-weight: 600;
+}
+
+p.tag {
+  margin-left: 0;
+}
+
+.badge {
+  display: inline-block;
+  min-width: 1.25rem;
+  margin-left: 0.25rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: #b42318;
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.loan-section {
+  margin-top: 1.25rem;
+}
+
+.loan-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.loan-row {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+}
+
+.loan-row + .loan-row {
+  border-top: 1px solid #e3e5e8;
+}
+
+.loan-body {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.loan-body .tag {
+  margin-left: 0;
+  justify-self: start;
+}
+
+.loan-message {
+  font-style: italic;
+  color: #3d444d;
+}
+
+.loan-actions {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-top: 0.25rem;
+}
+
+.history {
+  margin-top: 1.5rem;
+}
+
+.history summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.nav nav {
+  gap: 0.75rem;
+}
+
+/* Phone header: brand on its own line when space is tight, links never wrap mid-word. */
+.nav {
+  flex-wrap: wrap;
+  row-gap: 0.25rem;
+}
+
+.nav nav a,
+.nav nav button {
+  white-space: nowrap;
+}
+
+@media (max-width: 30rem) {
+  .nav nav {
+    flex-basis: 100%;
+    justify-content: space-between;
+  }
+}

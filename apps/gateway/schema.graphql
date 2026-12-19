@@ -26,7 +26,15 @@ type Book {
   isMine: Boolean!
   isbn: String
   lendable: Boolean!
+
+  """Your own open request or loan for this book, if any."""
+  myLoan: Loan
   note: String
+
+  """
+  Return date (YYYY-MM-DD) if the book is currently lent out or promised to someone.
+  """
+  onLoanUntil: String
   owner: Member!
   ownerId: ID!
   title: String!
@@ -52,6 +60,41 @@ type IsbnLookup {
   title: String!
 }
 
+type Loan {
+  """Null if the owner has since removed the book."""
+  book: Book
+  bookId: ID!
+  borrower: Member!
+  borrowerId: ID!
+  decidedAt: String
+
+  """YYYY-MM-DD"""
+  dueDate: String!
+  handedOverAt: String
+
+  """True when the signed-in user owns the book."""
+  iAmOwner: Boolean!
+  id: ID!
+  message: String
+
+  """The book is with the borrower and the due date has passed."""
+  overdue: Boolean!
+  owner: Member!
+  ownerId: ID!
+  requestedAt: String!
+  returnedAt: String
+  status: LoanStatus!
+}
+
+enum LoanStatus {
+  approved
+  cancelled
+  declined
+  handed_over
+  requested
+  returned
+}
+
 input LoginInput {
   email: String!
   password: String!
@@ -65,13 +108,31 @@ type Member {
 type Mutation {
   addBook(input: AddBookInput!): Book!
 
+  """Owner accepts a request and its return date."""
+  approveLoan(id: ID!): Loan!
+
+  """Borrower withdraws a request."""
+  cancelLoan(id: ID!): Loan!
+
   """Admin only. Creates a one-time invite link."""
   createInvite: Invite!
+
+  """Owner says no to a request."""
+  declineLoan(id: ID!): Loan!
   login(input: LoginInput!): AuthPayload!
+
+  """Owner gave the book to the borrower."""
+  markHandedOver(id: ID!): Loan!
+
+  """Owner has the book back."""
+  markReturned(id: ID!): Loan!
 
   """Join the group using an invite link."""
   register(input: RegisterInput!): AuthPayload!
   removeBook(id: ID!): Boolean!
+
+  """Ask to borrow a book, proposing a return date."""
+  requestLoan(input: RequestLoanInput!): Loan!
   updateBook(id: ID!, input: UpdateBookInput!): Book!
 }
 
@@ -85,6 +146,9 @@ type Query {
 
   """Everyone in your group, including you."""
   members: [Member!]!
+
+  """Loans where you are the owner or the borrower, newest first."""
+  myLoans: [Loan!]!
   myShelf: [Book!]!
 
   """A group member's books."""
@@ -96,6 +160,14 @@ input RegisterInput {
   inviteToken: String!
   name: String!
   password: String!
+}
+
+input RequestLoanInput {
+  bookId: ID!
+
+  """Proposed return date, YYYY-MM-DD."""
+  dueDate: String!
+  message: String
 }
 
 enum Role {

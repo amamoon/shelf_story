@@ -19,6 +19,11 @@ export class Book {
   @Field(() => String, { nullable: true }) note: string | null;
   @Field() lendable: boolean;
   @Field() createdAt: string;
+  @Field(() => String, {
+    nullable: true,
+    description: 'Return date (YYYY-MM-DD) if the book is currently lent out or promised to someone.',
+  })
+  onLoanUntil?: string | null;
 }
 
 @ObjectType()
