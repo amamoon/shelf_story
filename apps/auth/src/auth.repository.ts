@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, eq, isNull } from 'drizzle-orm';
+import { and, asc, eq, isNull } from 'drizzle-orm';
 import { DATABASE, type AuthDatabase } from './db/database.js';
 import { groups, invites, users, type GroupRow, type InviteRow, type UserRow } from './db/schema.js';
 
@@ -26,6 +26,7 @@ export interface AuthRepository {
   findUserByEmail(email: string): Promise<UserRow | undefined>;
   findUserById(id: string): Promise<UserRow | undefined>;
   findGroupById(id: string): Promise<GroupRow | undefined>;
+  listUsersInGroup(groupId: string): Promise<UserRow[]>;
   findInvite(token: string): Promise<InviteRow | undefined>;
   createInvite(invite: NewInvite): Promise<InviteRow>;
   /** Creates the user and spends the invite in one transaction. Returns undefined if the invite was already used. */
@@ -48,6 +49,10 @@ export class DrizzleAuthRepository implements AuthRepository {
 
   async findGroupById(id: string) {
     return this.db.query.groups.findFirst({ where: eq(groups.id, id) });
+  }
+
+  async listUsersInGroup(groupId: string) {
+    return this.db.query.users.findMany({ where: eq(users.groupId, groupId), orderBy: asc(users.name) });
   }
 
   async findInvite(token: string) {

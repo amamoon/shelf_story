@@ -4,6 +4,7 @@ import {
   AuthPatterns,
   type CreateInvitePayload,
   type GetUserPayload,
+  type ListMembersPayload,
   type LoginPayload,
   type PreviewInvitePayload,
   type RegisterPayload,
@@ -28,6 +29,11 @@ export class AuthController {
   @MessagePattern(AuthPatterns.getUser)
   getUser(@Payload() payload: GetUserPayload) {
     return this.auth.getUser(payload.userId);
+  }
+
+  @MessagePattern(AuthPatterns.listMembers)
+  listMembers(@Payload() payload: ListMembersPayload) {
+    return this.auth.listMembers(payload.groupId);
   }
 
   @MessagePattern(AuthPatterns.createInvite)

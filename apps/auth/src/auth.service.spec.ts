@@ -21,6 +21,9 @@ class InMemoryAuthRepository implements AuthRepository {
   async findGroupById(id: string) {
     return this.groups.find((g) => g.id === id);
   }
+  async listUsersInGroup(groupId: string) {
+    return this.users.filter((u) => u.groupId === groupId).sort((a, b) => a.name.localeCompare(b.name));
+  }
   async findInvite(token: string) {
     return this.invites.find((i) => i.token === token);
   }
@@ -156,6 +159,16 @@ describe('AuthService', () => {
         service.register({ inviteToken: invite.token, name: 'A', email: 'a@x.com', password: 'short' }),
         'BAD_REQUEST',
       );
+    });
+  });
+
+  describe('listMembers', () => {
+    it('lists only people in the group, by name', async () => {
+      const invite = await service.createInvite(admin.id);
+      await service.register({ inviteToken: invite.token, name: 'Bea', email: 'bea@x.com', password: 'password1' });
+      repo.users.push({ ...admin, id: randomUUID(), groupId: randomUUID(), email: 'other@x.com', name: 'Other' });
+      const members = await service.listMembers(group.id);
+      expect(members.map((m) => m.name)).toEqual(['Admin', 'Bea']);
     });
   });
 

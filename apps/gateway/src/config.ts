@@ -15,6 +15,10 @@ export function loadConfig() {
       host: process.env.AUTH_SERVICE_HOST ?? '127.0.0.1',
       port: Number(process.env.AUTH_SERVICE_PORT ?? 4001),
     },
+    booksService: {
+      host: process.env.BOOKS_SERVICE_HOST ?? '127.0.0.1',
+      port: Number(process.env.BOOKS_SERVICE_PORT ?? 4002),
+    },
   };
 }
 
