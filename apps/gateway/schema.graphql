@@ -1,0 +1,61 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+type AuthPayload {
+  token: String!
+  user: User!
+}
+
+type Invite {
+  expiresAt: String!
+  token: String!
+
+  """Link to send to the person you are inviting."""
+  url: String!
+}
+
+type InvitePreview {
+  groupName: String
+  valid: Boolean!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type Mutation {
+  """Admin only. Creates a one-time invite link."""
+  createInvite: Invite!
+  login(input: LoginInput!): AuthPayload!
+
+  """Join the group using an invite link."""
+  register(input: RegisterInput!): AuthPayload!
+}
+
+type Query {
+  invite(token: String!): InvitePreview!
+  me: User!
+}
+
+input RegisterInput {
+  email: String!
+  inviteToken: String!
+  name: String!
+  password: String!
+}
+
+enum Role {
+  admin
+  member
+}
+
+type User {
+  createdAt: String!
+  email: String!
+  groupId: ID!
+  id: ID!
+  name: String!
+  role: Role!
+}

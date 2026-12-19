@@ -1,0 +1,116 @@
+/* Deliberately plain: phone-first, system fonts, no component library yet. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.5;
+  color: #1f2328;
+  background: #fafaf7;
+}
+
+.page {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 1rem;
+}
+
+h2 {
+  font-size: 1.125rem;
+  margin: 0 0 0.25rem;
+}
+
+.form {
+  display: grid;
+  gap: 0.875rem;
+}
+
+label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 500;
+}
+
+input {
+  font: inherit;
+  padding: 0.625rem 0.75rem;
+  border: 1px solid #c8ccd0;
+  border-radius: 0.5rem;
+  background: #fff;
+  min-width: 0;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 0.625rem 1rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: #2f5d50;
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+button.link {
+  background: none;
+  color: #2f5d50;
+  padding: 0.25rem 0;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.card {
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid #e3e5e8;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.invite input {
+  flex: 1 1 12rem;
+}
+
+.invite p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.error {
+  color: #b42318;
+  margin: 0;
+}
+
+.muted {
+  color: #59636e;
+  font-size: 0.9375rem;
+}
+
+a {
+  color: #2f5d50;
+}

@@ -1,0 +1,32 @@
+{
+  "name": "shelf-story",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "libs/*"
+  ],
+  "scripts": {
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "dev": "npm run db:up && nx run-many -t serve --parallel=10",
+    "build": "nx run-many -t build",
+    "test": "nx run-many -t test",
+    "typecheck": "nx run-many -t typecheck",
+    "seed:admin": "nx run auth:seed-admin"
+  },
+  "devDependencies": {
+    "@swc/core": "^1.16.31",
+    "@types/node": "^24.0.0",
+    "concurrently": "^10.1.0",
+    "drizzle-kit": "^0.31.11",
+    "nx": "^24.1.1",
+    "typescript": "~6.0.3",
+    "unplugin-swc": "^2.0.0",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

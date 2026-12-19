@@ -1,0 +1,42 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ApolloDriver, type ApolloDriverConfig } from '@nestjs/apollo';
+import { Module } from '@nestjs/common';
+import { GraphQLModule } from '@nestjs/graphql';
+import { ClientProxyFactory, Transport } from '@nestjs/microservices';
+import { PassportModule } from '@nestjs/passport';
+import { AUTH_SERVICE, AuthResolver } from './auth/auth.resolver.js';
+import { JwtStrategy } from './auth/jwt.strategy.js';
+import { GATEWAY_CONFIG, type GatewayConfig } from './config.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+
+export class AppModule {
+  static register(config: GatewayConfig) {
+    @Module({
+      imports: [
+        PassportModule,
+        GraphQLModule.forRoot<ApolloDriverConfig>({
+          driver: ApolloDriver,
+          // The schema is generated from the resolvers and written here so you can read it in the repo.
+          autoSchemaFile: path.resolve(here, '../schema.graphql'),
+          sortSchema: true,
+          context: ({ req }: { req: unknown }) => ({ req }),
+          includeStacktraceInErrorResponses: process.env.NODE_ENV !== 'production',
+        }),
+      ],
+      providers: [
+        { provide: GATEWAY_CONFIG, useValue: config },
+        {
+          provide: AUTH_SERVICE,
+          useFactory: () =>
+            ClientProxyFactory.create({ transport: Transport.TCP, options: config.authService }),
+        },
+        JwtStrategy,
+        AuthResolver,
+      ],
+    })
+    class ConfiguredAppModule {}
+    return ConfiguredAppModule;
+  }
+}
