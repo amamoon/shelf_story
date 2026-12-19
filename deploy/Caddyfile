@@ -1,0 +1,21 @@
+# Caddy gets and renews the HTTPS certificate for SITE_ADDRESS automatically.
+{$SITE_ADDRESS} {
+	encode gzip
+
+	handle /graphql* {
+		reverse_proxy gateway:3000
+	}
+
+	handle {
+		root * /srv/web
+		# Single-page app: unknown paths load index.html and React Router takes over.
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+	}
+}

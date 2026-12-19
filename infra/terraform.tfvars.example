@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+budget_email = "you@example.com"
+
+# Optional overrides:
+# instance_type      = "t3.small"
+# monthly_budget_usd = 20
+# app_time_zone      = "Australia/Sydney"
+# domain_name        = "books.example.com"
+# create_github_oidc_provider = false   # if your account already has GitHub's OIDC provider

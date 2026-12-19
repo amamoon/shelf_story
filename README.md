@@ -48,6 +48,10 @@ The GraphQL endpoint is http://localhost:3000/graphql.
 
 Each service's migrations (`apps/<service>/drizzle`) run automatically when it starts.
 
+## Deploying
+
+See [deploy/README.md](deploy/README.md): one EC2 server in Sydney, set up with Terraform in `infra/`, deployed by GitHub Actions on every merge to `main`.
+
 ## Notes
 
 - Sign-in tokens are JWTs signed by the auth service with `JWT_SECRET` and checked by the gateway with the same secret. They last 7 days and live in the browser's local storage.
