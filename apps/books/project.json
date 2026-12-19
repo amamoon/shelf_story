@@ -1,0 +1,42 @@
+{
+  "name": "books",
+  "projectType": "application",
+  "sourceRoot": "apps/books/src",
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc -p apps/books/tsconfig.app.json"
+      },
+      "outputs": [
+        "{projectRoot}/dist"
+      ]
+    },
+    "serve": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "concurrently -k -n tsc,node \"tsc -p apps/books/tsconfig.app.json --watch --preserveWatchOutput\" \"node --env-file-if-exists=.env --watch-path=apps/books/dist apps/books/dist/main.js\""
+      }
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "tsc -p apps/books/tsconfig.json --noEmit"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "vitest run",
+        "cwd": "apps/books"
+      }
+    },
+    "db-generate": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "drizzle-kit generate",
+        "cwd": "apps/books"
+      }
+    }
+  }
+}

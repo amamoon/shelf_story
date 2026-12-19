@@ -7,6 +7,7 @@ import { ClientProxyFactory, Transport } from '@nestjs/microservices';
 import { PassportModule } from '@nestjs/passport';
 import { AUTH_SERVICE, AuthResolver } from './auth/auth.resolver.js';
 import { JwtStrategy } from './auth/jwt.strategy.js';
+import { BOOKS_SERVICE, BooksResolver } from './books/books.resolver.js';
 import { GATEWAY_CONFIG, type GatewayConfig } from './config.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -32,8 +33,14 @@ export class AppModule {
           useFactory: () =>
             ClientProxyFactory.create({ transport: Transport.TCP, options: config.authService }),
         },
+        {
+          provide: BOOKS_SERVICE,
+          useFactory: () =>
+            ClientProxyFactory.create({ transport: Transport.TCP, options: config.booksService }),
+        },
         JwtStrategy,
         AuthResolver,
+        BooksResolver,
       ],
     })
     class ConfiguredAppModule {}

@@ -9,6 +9,7 @@ export const AuthPatterns = {
   getUser: { cmd: 'auth.getUser' },
   createInvite: { cmd: 'auth.createInvite' },
   previewInvite: { cmd: 'auth.previewInvite' },
+  listMembers: { cmd: 'auth.listMembers' },
 } as const;
 
 export type UserRole = 'admin' | 'member';
@@ -68,4 +69,8 @@ export interface PreviewInvitePayload {
 export interface InvitePreviewDto {
   valid: boolean;
   groupName: string | null;
+}
+
+export interface ListMembersPayload {
+  groupId: string;
 }

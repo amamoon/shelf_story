@@ -2,9 +2,34 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+input AddBookInput {
+  authors: String! = ""
+  coverUrl: String
+  isbn: String
+  lendable: Boolean! = true
+  note: String
+  title: String!
+}
+
 type AuthPayload {
   token: String!
   user: User!
+}
+
+type Book {
+  authors: String!
+  coverUrl: String
+  createdAt: String!
+  id: ID!
+
+  """True when the signed-in user owns this book."""
+  isMine: Boolean!
+  isbn: String
+  lendable: Boolean!
+  note: String
+  owner: Member!
+  ownerId: ID!
+  title: String!
 }
 
 type Invite {
@@ -20,23 +45,50 @@ type InvitePreview {
   valid: Boolean!
 }
 
+type IsbnLookup {
+  authors: String!
+  coverUrl: String
+  isbn: String!
+  title: String!
+}
+
 input LoginInput {
   email: String!
   password: String!
 }
 
+type Member {
+  id: ID!
+  name: String!
+}
+
 type Mutation {
+  addBook(input: AddBookInput!): Book!
+
   """Admin only. Creates a one-time invite link."""
   createInvite: Invite!
   login(input: LoginInput!): AuthPayload!
 
   """Join the group using an invite link."""
   register(input: RegisterInput!): AuthPayload!
+  removeBook(id: ID!): Boolean!
+  updateBook(id: ID!, input: UpdateBookInput!): Book!
 }
 
 type Query {
+  book(id: ID!): Book!
   invite(token: String!): InvitePreview!
+
+  """Details for an ISBN, or null if none were found."""
+  lookupIsbn(isbn: String!): IsbnLookup
   me: User!
+
+  """Everyone in your group, including you."""
+  members: [Member!]!
+  myShelf: [Book!]!
+
+  """A group member's books."""
+  shelf(ownerId: ID!): [Book!]!
 }
 
 input RegisterInput {
@@ -49,6 +101,13 @@ input RegisterInput {
 enum Role {
   admin
   member
+}
+
+input UpdateBookInput {
+  authors: String
+  lendable: Boolean
+  note: String
+  title: String
 }
 
 type User {

@@ -97,6 +97,11 @@ export class AuthService {
     return toUserDto(user);
   }
 
+  async listMembers(groupId: string): Promise<UserDto[]> {
+    const rows = await this.repo.listUsersInGroup(groupId);
+    return rows.map(toUserDto);
+  }
+
   async createInvite(userId: string): Promise<InviteDto> {
     const user = await this.repo.findUserById(userId);
     if (!user) fail('UNAUTHENTICATED', 'Please sign in again.');
