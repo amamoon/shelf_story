@@ -14,12 +14,11 @@ import {
   type UserDto,
 } from '@shelf-story/contracts';
 import { send } from '../common/rpc.js';
+import { AUTH_SERVICE } from '../common/services.js';
 import { GATEWAY_CONFIG, type GatewayConfig } from '../config.js';
 import { AuthPayload, Invite, InvitePreview, LoginInput, RegisterInput, User } from './auth.models.js';
 import { CurrentUser, GqlAuthGuard } from './gql-auth.guard.js';
 import type { RequestUser } from './jwt.strategy.js';
-
-export const AUTH_SERVICE = Symbol('AUTH_SERVICE');
 
 @Resolver()
 export class AuthResolver {
