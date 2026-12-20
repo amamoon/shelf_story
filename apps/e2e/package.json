@@ -1,0 +1,9 @@
+{
+  "name": "@shelf-story/e2e",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "pg": "^8.23.1"
+  }
+}

@@ -18,3 +18,28 @@ jobs:
       - run: npx nx run-many -t typecheck
       - run: npx nx run-many -t test
       - run: npx nx run-many -t build
+
+  e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: shelf
+          POSTGRES_PASSWORD: shelf
+          POSTGRES_DB: shelf_story
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U shelf"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx nx run e2e:e2e

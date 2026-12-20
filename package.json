@@ -14,7 +14,8 @@
     "build": "nx run-many -t build",
     "test": "nx run-many -t test",
     "typecheck": "nx run-many -t typecheck",
-    "seed:admin": "nx run auth:seed-admin"
+    "seed:admin": "nx run auth:seed-admin",
+    "e2e": "nx run e2e:e2e"
   },
   "devDependencies": {
     "@swc/core": "^1.16.31",

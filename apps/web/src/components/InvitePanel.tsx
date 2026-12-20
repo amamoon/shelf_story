@@ -1,24 +1,7 @@
 import { useState } from 'react';
 import { gql } from '../api';
-import { useAuth } from '../auth';
 
-export function HomePage() {
-  const { user, signOut } = useAuth();
-  return (
-    <main className="page">
-      <header className="topbar">
-        <h1>Shelf Story</h1>
-        <button type="button" className="link" onClick={signOut}>
-          Sign out
-        </button>
-      </header>
-      <p>Hi {user?.name}. Shelves and borrowing are coming next.</p>
-      {user?.role === 'admin' && <InvitePanel />}
-    </main>
-  );
-}
-
-function InvitePanel() {
+export function InvitePanel() {
   const [invite, setInvite] = useState<{ url: string; expiresAt: string } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
