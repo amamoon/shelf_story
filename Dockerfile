@@ -2,7 +2,7 @@
 # docker-compose.prod.yml starts each service from it with a different command.
 
 # Keep the Node major version in step with .nvmrc.
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY apps/auth/package.json apps/auth/
@@ -17,7 +17,7 @@ COPY . .
 RUN npx nx run-many -t build --projects=contracts,auth,books,loans,gateway,web \
   && npm prune --omit=dev
 
-FROM node:22-bookworm-slim
+FROM node:26-bookworm-slim
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=build /app/node_modules ./node_modules
