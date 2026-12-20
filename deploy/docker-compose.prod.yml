@@ -1,0 +1,84 @@
+# Runs on the EC2 server. deploy.sh sets IMAGE and the secrets in .env next to this file.
+x-service: &service
+  image: ${IMAGE}
+  restart: unless-stopped
+  env_file: .env
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: shelf
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: shelf_story
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shelf -d shelf_story"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  auth:
+    <<: *service
+    command: ["node", "apps/auth/dist/main.js"]
+    environment:
+      AUTH_SERVICE_HOST: 0.0.0.0
+
+  books:
+    <<: *service
+    command: ["node", "apps/books/dist/main.js"]
+    environment:
+      BOOKS_SERVICE_HOST: 0.0.0.0
+
+  loans:
+    <<: *service
+    command: ["node", "apps/loans/dist/main.js"]
+    environment:
+      LOANS_SERVICE_HOST: 0.0.0.0
+
+  gateway:
+    <<: *service
+    command: ["node", "apps/gateway/dist/main.js"]
+    environment:
+      AUTH_SERVICE_HOST: auth
+      BOOKS_SERVICE_HOST: books
+      LOANS_SERVICE_HOST: loans
+    depends_on: [auth, books, loans]
+
+  # Copies the built web app into a volume Caddy serves from.
+  web:
+    image: ${IMAGE}
+    command: ["sh", "-c", "rm -rf /srv/web/* && cp -r /app/web/. /srv/web/"]
+    user: root
+    volumes:
+      - web:/srv/web
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - web:/srv/web:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      gateway:
+        condition: service_started
+      web:
+        condition: service_completed_successfully
+
+volumes:
+  pgdata:
+  web:
+  caddy_data:
+  caddy_config:

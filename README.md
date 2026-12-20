@@ -22,7 +22,7 @@ The gateway writes the generated GraphQL schema to `apps/gateway/schema.graphql`
 
 ## Run it locally
 
-You need Node 22+ and Docker.
+You need Node 26 (`nvm use` picks it up from `.nvmrc`) and Docker.
 
 ```bash
 npm install
@@ -47,6 +47,10 @@ The GraphQL endpoint is http://localhost:3000/graphql.
 | `npx nx run <service>:db-generate` | After editing a service's `src/db/schema.ts`, write a new SQL migration |
 
 Each service's migrations (`apps/<service>/drizzle`) run automatically when it starts.
+
+## Deploying
+
+See [deploy/README.md](deploy/README.md): one EC2 server in Sydney, set up with Terraform in `infra/`, deployed by GitHub Actions on every merge to `main`.
 
 ## Notes
 

@@ -21,8 +21,9 @@ export class AppModule {
         PassportModule,
         GraphQLModule.forRoot<ApolloDriverConfig>({
           driver: ApolloDriver,
-          // The schema is generated from the resolvers and written here so you can read it in the repo.
-          autoSchemaFile: path.resolve(here, '../schema.graphql'),
+          // The schema is generated from the resolvers. In development it is also written to
+          // apps/gateway/schema.graphql so you can read it in the repo; in production it stays in memory.
+          autoSchemaFile: process.env.NODE_ENV === 'production' ? true : path.resolve(here, '../schema.graphql'),
           sortSchema: true,
           context: ({ req }: { req: unknown }) => ({ req }),
           includeStacktraceInErrorResponses: process.env.NODE_ENV !== 'production',
