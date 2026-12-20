@@ -1,6 +1,7 @@
 # One image holds every Node service and the built web app.
 # docker-compose.prod.yml starts each service from it with a different command.
 
+# Keep the Node major version in step with .nvmrc.
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./

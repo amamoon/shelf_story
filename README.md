@@ -22,7 +22,7 @@ The gateway writes the generated GraphQL schema to `apps/gateway/schema.graphql`
 
 ## Run it locally
 
-You need Node 22+ and Docker.
+You need Node 22 (`nvm use` picks it up from `.nvmrc`) and Docker.
 
 ```bash
 npm install
