@@ -1,4 +1,5 @@
 import { Link } from 'react-router';
+import { UserRole } from '../api';
 import { useAuth } from '../auth';
 import { InvitePanel } from '../components/InvitePanel';
 import type { Member } from '../books';
@@ -25,7 +26,7 @@ export function FriendsPage() {
             ))}
           </ul>
         ))}
-      {user?.role === 'admin' && <InvitePanel />}
+      {user?.role === UserRole.Admin && <InvitePanel />}
     </>
   );
 }

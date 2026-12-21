@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { gql } from '../api';
-import { BookCover } from '../components/BookList';
+import { BookCover, CoverSize } from '../components/BookList';
 import { BOOK_FIELDS, type Book, type Member } from '../books';
 import { daysFromToday, formatDate } from '../dates';
-import { STATUS_LABEL, type Loan } from '../loans';
+import { LoanStatus, STATUS_LABEL, type Loan } from '../loans';
 import { useQuery } from '../useQuery';
 
 type MyLoan = Pick<Loan, 'id' | 'status' | 'dueDate' | 'overdue'>;
@@ -23,7 +23,7 @@ export function BookPage() {
 
   return (
     <article className="book-detail">
-      <BookCover book={book} size="large" />
+      <BookCover book={book} size={CoverSize.Large} />
       <h1>{book.title}</h1>
       {book.authors && <p className="muted">{book.authors}</p>}
       <p>
@@ -150,7 +150,7 @@ function BorrowSection({ book, onChange }: { book: BookDetail; onChange: () => v
           {STATUS_LABEL[loan.status]} · return by {formatDate(loan.dueDate)}
           {loan.overdue && <span className="tag tag-overdue">Overdue</span>}
         </p>
-        {loan.status === 'requested' && (
+        {loan.status === LoanStatus.Requested && (
           <button
             type="button"
             className="link"

@@ -5,9 +5,12 @@ export const AuthPatterns = {
   createInvite: { cmd: 'auth.createInvite' },
   previewInvite: { cmd: 'auth.previewInvite' },
   listMembers: { cmd: 'auth.listMembers' },
-} as const;
+};
 
-export type UserRole = 'admin' | 'member';
+export enum UserRole {
+  Admin = 'admin',
+  Member = 'member',
+}
 
 export interface UserDto {
   id: string;

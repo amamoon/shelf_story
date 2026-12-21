@@ -2,15 +2,16 @@ import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router';
 import { gql } from '../api';
 import { useAuth } from '../auth';
+import { LoanStatus, type Loan } from '../loans';
 
 function useLoansBadge() {
   const location = useLocation();
   const [count, setCount] = useState(0);
   useEffect(() => {
-    gql<{ myLoans: { status: string; iAmOwner: boolean; overdue: boolean }[] }>(
+    gql<{ myLoans: Pick<Loan, 'status' | 'iAmOwner' | 'overdue'>[] }>(
       `query LoansBadge { myLoans { status iAmOwner overdue } }`,
     )
-      .then(({ myLoans }) => setCount(myLoans.filter((l) => (l.iAmOwner && l.status === 'requested') || l.overdue).length))
+      .then(({ myLoans }) => setCount(myLoans.filter((l) => (l.iAmOwner && l.status === LoanStatus.Requested) || l.overdue).length))
       .catch(() => setCount(0));
   }, [location.key]);
   return count;

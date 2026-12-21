@@ -12,6 +12,7 @@ import type {
   RpcErrorBody,
   UserDto,
 } from '@shelf-story/contracts';
+import { RpcErrorCode, UserRole } from '@shelf-story/contracts';
 import { AUTH_REPOSITORY, type AuthRepository } from './auth.repository.js';
 import type { InviteRow, UserRow } from './db/schema.js';
 import { hashPassword, verifyPassword } from './passwords.js';
@@ -19,7 +20,7 @@ import { hashPassword, verifyPassword } from './passwords.js';
 export const INVITE_LIFETIME_DAYS = 14;
 export const MIN_PASSWORD_LENGTH = 8;
 
-function fail(code: RpcErrorBody['code'], message: string): never {
+function fail(code: RpcErrorCode, message: string): never {
   throw new RpcException({ code, message } satisfies RpcErrorBody);
 }
 
@@ -53,18 +54,18 @@ export class AuthService {
   async register(input: RegisterPayload): Promise<AuthResult> {
     const email = normalizeEmail(input.email);
     const name = input.name.trim();
-    if (!name) fail('BAD_REQUEST', 'Please enter your name.');
-    if (!email.includes('@')) fail('BAD_REQUEST', 'Please enter a valid email address.');
+    if (!name) fail(RpcErrorCode.BadRequest, 'Please enter your name.');
+    if (!email.includes('@')) fail(RpcErrorCode.BadRequest, 'Please enter a valid email address.');
     if (input.password.length < MIN_PASSWORD_LENGTH) {
-      fail('BAD_REQUEST', `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
+      fail(RpcErrorCode.BadRequest, `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`);
     }
 
     const invite = await this.repo.findInvite(input.inviteToken);
     if (!isUsable(invite, this.now())) {
-      fail('FORBIDDEN', 'This invite link is invalid, expired or already used.');
+      fail(RpcErrorCode.Forbidden, 'This invite link is invalid, expired or already used.');
     }
     if (await this.repo.findUserByEmail(email)) {
-      fail('CONFLICT', 'An account with this email already exists.');
+      fail(RpcErrorCode.Conflict, 'An account with this email already exists.');
     }
 
     const user = await this.repo.createUserFromInvite(
@@ -73,11 +74,11 @@ export class AuthService {
         email,
         name,
         passwordHash: await hashPassword(input.password),
-        role: 'member',
+        role: UserRole.Member,
       },
       invite.token,
     );
-    if (!user) fail('FORBIDDEN', 'This invite link has already been used.');
+    if (!user) fail(RpcErrorCode.Forbidden, 'This invite link has already been used.');
 
     return this.issue(user);
   }
@@ -86,14 +87,14 @@ export class AuthService {
     const user = await this.repo.findUserByEmail(normalizeEmail(input.email));
     // Same message either way so the form does not reveal which emails have accounts.
     if (!user || !(await verifyPassword(input.password, user.passwordHash))) {
-      fail('UNAUTHENTICATED', 'Email or password is incorrect.');
+      fail(RpcErrorCode.Unauthenticated, 'Email or password is incorrect.');
     }
     return this.issue(user);
   }
 
   async getUser(userId: string): Promise<UserDto> {
     const user = await this.repo.findUserById(userId);
-    if (!user) fail('NOT_FOUND', 'User not found.');
+    if (!user) fail(RpcErrorCode.NotFound, 'User not found.');
     return toUserDto(user);
   }
 
@@ -104,8 +105,8 @@ export class AuthService {
 
   async createInvite(userId: string): Promise<InviteDto> {
     const user = await this.repo.findUserById(userId);
-    if (!user) fail('UNAUTHENTICATED', 'Please sign in again.');
-    if (user.role !== 'admin') fail('FORBIDDEN', 'Only the admin can create invites.');
+    if (!user) fail(RpcErrorCode.Unauthenticated, 'Please sign in again.');
+    if (user.role !== UserRole.Admin) fail(RpcErrorCode.Forbidden, 'Only the admin can create invites.');
 
     const expiresAt = new Date(this.now().getTime() + INVITE_LIFETIME_DAYS * 24 * 60 * 60 * 1000);
     const invite = await this.repo.createInvite({

@@ -1,6 +1,13 @@
 import type { Book, Member } from './books';
 
-export type LoanStatus = 'requested' | 'approved' | 'declined' | 'cancelled' | 'handed_over' | 'returned';
+export enum LoanStatus {
+  Requested = 'requested',
+  Approved = 'approved',
+  Declined = 'declined',
+  Cancelled = 'cancelled',
+  HandedOver = 'handed_over',
+  Returned = 'returned',
+}
 
 export interface Loan {
   id: string;
@@ -19,10 +26,10 @@ export const LOAN_FIELDS =
   'id status dueDate message requestedAt overdue iAmOwner book { id title coverUrl } owner { id name } borrower { id name }';
 
 export const STATUS_LABEL: Record<LoanStatus, string> = {
-  requested: 'Requested',
-  approved: 'Approved, waiting for hand-over',
-  declined: 'Declined',
-  cancelled: 'Cancelled',
-  handed_over: 'Borrowed',
-  returned: 'Returned',
+  [LoanStatus.Requested]: 'Requested',
+  [LoanStatus.Approved]: 'Approved, waiting for hand-over',
+  [LoanStatus.Declined]: 'Declined',
+  [LoanStatus.Cancelled]: 'Cancelled',
+  [LoanStatus.HandedOver]: 'Borrowed',
+  [LoanStatus.Returned]: 'Returned',
 };

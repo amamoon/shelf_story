@@ -46,11 +46,16 @@ export async function gql<TData>(query: string, variables?: Record<string, unkno
   return body.data;
 }
 
+export enum UserRole {
+  Admin = 'admin',
+  Member = 'member',
+}
+
 export interface User {
   id: string;
   name: string;
   email: string;
-  role: 'admin' | 'member';
+  role: UserRole;
 }
 
 export const USER_FIELDS = 'id name email role';

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { JwtService } from '@nestjs/jwt';
 import { RpcException } from '@nestjs/microservices';
+import { RpcErrorCode, UserRole } from '@shelf-story/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { AuthRepository, NewInvite, NewUser } from './auth.repository.js';
 import { AuthService } from './auth.service.js';
@@ -75,7 +76,7 @@ describe('AuthService', () => {
       email: 'admin@example.com',
       name: 'Admin',
       passwordHash: await hashPassword('admin-password'),
-      role: 'admin',
+      role: UserRole.Admin,
       createdAt: now,
     };
     repo.users.push(admin);
@@ -97,7 +98,7 @@ describe('AuthService', () => {
         email: 'sam@example.com',
         password: 'sam-password',
       });
-      await expectRpcError(service.createInvite(user.id), 'FORBIDDEN');
+      await expectRpcError(service.createInvite(user.id), RpcErrorCode.Forbidden);
     });
 
     it('previews a usable invite with the group name', async () => {
@@ -120,11 +121,11 @@ describe('AuthService', () => {
       expect(result.user).toMatchObject({
         email: 'sam@example.com',
         name: 'Sam',
-        role: 'member',
+        role: UserRole.Member,
         groupId: group.id,
       });
       const claims = await jwt.verifyAsync(result.token);
-      expect(claims).toMatchObject({ sub: result.user.id, groupId: group.id, role: 'member' });
+      expect(claims).toMatchObject({ sub: result.user.id, groupId: group.id, role: UserRole.Member });
     });
 
     it('spends the invite so it cannot be used twice', async () => {
@@ -132,7 +133,7 @@ describe('AuthService', () => {
       await service.register({ inviteToken: invite.token, name: 'A', email: 'a@x.com', password: 'password1' });
       await expectRpcError(
         service.register({ inviteToken: invite.token, name: 'B', email: 'b@x.com', password: 'password2' }),
-        'FORBIDDEN',
+        RpcErrorCode.Forbidden,
       );
     });
 
@@ -141,7 +142,7 @@ describe('AuthService', () => {
       const later = new AuthService(repo, jwt, () => new Date('2027-01-04T00:00:00Z'));
       await expectRpcError(
         later.register({ inviteToken: invite.token, name: 'A', email: 'a@x.com', password: 'password1' }),
-        'FORBIDDEN',
+        RpcErrorCode.Forbidden,
       );
     });
 
@@ -149,7 +150,7 @@ describe('AuthService', () => {
       const invite = await service.createInvite(admin.id);
       await expectRpcError(
         service.register({ inviteToken: invite.token, name: 'A', email: 'ADMIN@example.com', password: 'password1' }),
-        'CONFLICT',
+        RpcErrorCode.Conflict,
       );
     });
 
@@ -157,7 +158,7 @@ describe('AuthService', () => {
       const invite = await service.createInvite(admin.id);
       await expectRpcError(
         service.register({ inviteToken: invite.token, name: 'A', email: 'a@x.com', password: 'short' }),
-        'BAD_REQUEST',
+        RpcErrorCode.BadRequest,
       );
     });
   });
@@ -179,8 +180,8 @@ describe('AuthService', () => {
     });
 
     it('gives the same error for a wrong password and an unknown email', async () => {
-      await expectRpcError(service.login({ email: 'admin@example.com', password: 'wrong' }), 'UNAUTHENTICATED');
-      await expectRpcError(service.login({ email: 'nobody@example.com', password: 'wrong' }), 'UNAUTHENTICATED');
+      await expectRpcError(service.login({ email: 'admin@example.com', password: 'wrong' }), RpcErrorCode.Unauthenticated);
+      await expectRpcError(service.login({ email: 'nobody@example.com', password: 'wrong' }), RpcErrorCode.Unauthenticated);
     });
   });
 });

@@ -10,13 +10,20 @@ export const LoansPatterns = {
   listForUser: { cmd: 'loans.listForUser' },
   activeForBooks: { cmd: 'loans.activeForBooks' },
   myOpenForBook: { cmd: 'loans.myOpenForBook' },
-} as const;
+};
 
 /**
  * requested -> approved -> handed_over -> returned
  * requested -> declined (by owner) | cancelled (by borrower)
  */
-export type LoanStatus = 'requested' | 'approved' | 'declined' | 'cancelled' | 'handed_over' | 'returned';
+export enum LoanStatus {
+  Requested = 'requested',
+  Approved = 'approved',
+  Declined = 'declined',
+  Cancelled = 'cancelled',
+  HandedOver = 'handed_over',
+  Returned = 'returned',
+}
 
 export interface LoanDto {
   id: string;
@@ -38,7 +45,7 @@ export interface RequestLoanPayload {
   caller: Caller;
   book: { id: string; ownerId: string; groupId: string; lendable: boolean };
   dueDate: string;
-  message?: string | null;
+  message?: string;
 }
 
 export interface LoanActionPayload {

@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, desc, eq, inArray, or } from 'drizzle-orm';
+import { LoanStatus } from '@shelf-story/contracts';
 import { DATABASE, type LoansDatabase } from './db/database.js';
 import { loans, type LoanRow, type NewLoanRow } from './db/schema.js';
 
-export const ACTIVE_STATUSES = ['approved', 'handed_over'] as const;
-export const OPEN_STATUSES = ['requested', 'approved', 'handed_over'] as const;
+export const ACTIVE_STATUSES = [LoanStatus.Approved, LoanStatus.HandedOver];
+export const OPEN_STATUSES = [LoanStatus.Requested, LoanStatus.Approved, LoanStatus.HandedOver];
 
 export type LoanChanges = Partial<Pick<LoanRow, 'status' | 'decidedAt' | 'handedOverAt' | 'returnedAt'>>;
 

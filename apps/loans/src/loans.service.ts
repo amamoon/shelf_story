@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
-import type { Caller, LoanDto, RequestLoanPayload, RpcErrorBody } from '@shelf-story/contracts';
+import { LoanStatus, RpcErrorCode, type Caller, type LoanDto, type RequestLoanPayload, type RpcErrorBody } from '@shelf-story/contracts';
 import { addDays, isIsoDate, todayIn } from './dates.js';
 import type { LoanRow } from './db/schema.js';
 import {
@@ -20,11 +20,14 @@ export interface Clock {
 }
 export const CLOCK = Symbol('CLOCK');
 
-function fail(code: RpcErrorBody['code'], message: string): never {
+function fail(code: RpcErrorCode, message: string): never {
   throw new RpcException({ code, message } satisfies RpcErrorBody);
 }
 
-type Actor = 'owner' | 'borrower';
+enum Actor {
+  Owner = 'owner',
+  Borrower = 'borrower',
+}
 
 @Injectable()
 export class LoansService {
@@ -44,25 +47,25 @@ export class LoansService {
       decidedAt: row.decidedAt?.toISOString() ?? null,
       handedOverAt: row.handedOverAt?.toISOString() ?? null,
       returnedAt: row.returnedAt?.toISOString() ?? null,
-      overdue: row.status === 'handed_over' && row.dueDate < this.today(),
+      overdue: row.status === LoanStatus.HandedOver && row.dueDate < this.today(),
     };
   }
 
   async request({ caller, book, dueDate, message }: RequestLoanPayload): Promise<LoanDto> {
-    if (book.groupId !== caller.groupId) fail('NOT_FOUND', 'Book not found.');
-    if (book.ownerId === caller.userId) fail('BAD_REQUEST', 'This is your own book.');
-    if (!book.lendable) fail('BAD_REQUEST', 'The owner is not lending this book.');
+    if (book.groupId !== caller.groupId) fail(RpcErrorCode.NotFound, 'Book not found.');
+    if (book.ownerId === caller.userId) fail(RpcErrorCode.BadRequest, 'This is your own book.');
+    if (!book.lendable) fail(RpcErrorCode.BadRequest, 'The owner is not lending this book.');
 
     const today = this.today();
-    if (!isIsoDate(dueDate)) fail('BAD_REQUEST', 'Please pick a return date.');
-    if (dueDate <= today) fail('BAD_REQUEST', 'The return date must be after today.');
+    if (!isIsoDate(dueDate)) fail(RpcErrorCode.BadRequest, 'Please pick a return date.');
+    if (dueDate <= today) fail(RpcErrorCode.BadRequest, 'The return date must be after today.');
     if (dueDate > addDays(today, MAX_LOAN_DAYS)) {
-      fail('BAD_REQUEST', `Please pick a return date within ${MAX_LOAN_DAYS} days.`);
+      fail(RpcErrorCode.BadRequest, `Please pick a return date within ${MAX_LOAN_DAYS} days.`);
     }
 
     const open = await this.repo.findByBooks([book.id], OPEN_STATUSES);
     if (open.some((loan) => loan.borrowerId === caller.userId)) {
-      fail('CONFLICT', 'You already have a request for this book.');
+      fail(RpcErrorCode.Conflict, 'You already have a request for this book.');
     }
     // Requests are allowed while the book is out; the owner sees them and can approve once it is back.
 
@@ -78,25 +81,25 @@ export class LoansService {
   }
 
   approve(caller: Caller, loanId: string) {
-    return this.move(caller, loanId, 'owner', 'requested', { status: 'approved', decidedAt: this.clock.now() }, (loan) =>
+    return this.move(caller, loanId, Actor.Owner, LoanStatus.Requested, { status: LoanStatus.Approved, decidedAt: this.clock.now() }, (loan) =>
       this.ensureBookFree(loan),
     );
   }
 
   decline(caller: Caller, loanId: string) {
-    return this.move(caller, loanId, 'owner', 'requested', { status: 'declined', decidedAt: this.clock.now() });
+    return this.move(caller, loanId, Actor.Owner, LoanStatus.Requested, { status: LoanStatus.Declined, decidedAt: this.clock.now() });
   }
 
   cancel(caller: Caller, loanId: string) {
-    return this.move(caller, loanId, 'borrower', 'requested', { status: 'cancelled', decidedAt: this.clock.now() });
+    return this.move(caller, loanId, Actor.Borrower, LoanStatus.Requested, { status: LoanStatus.Cancelled, decidedAt: this.clock.now() });
   }
 
   handOver(caller: Caller, loanId: string) {
-    return this.move(caller, loanId, 'owner', 'approved', { status: 'handed_over', handedOverAt: this.clock.now() });
+    return this.move(caller, loanId, Actor.Owner, LoanStatus.Approved, { status: LoanStatus.HandedOver, handedOverAt: this.clock.now() });
   }
 
   markReturned(caller: Caller, loanId: string) {
-    return this.move(caller, loanId, 'owner', 'handed_over', { status: 'returned', returnedAt: this.clock.now() });
+    return this.move(caller, loanId, Actor.Owner, LoanStatus.HandedOver, { status: LoanStatus.Returned, returnedAt: this.clock.now() });
   }
 
   async listForUser(caller: Caller): Promise<LoanDto[]> {
@@ -126,21 +129,21 @@ export class LoansService {
     check?: (loan: LoanRow) => Promise<void>,
   ): Promise<LoanDto> {
     const loan = UUID.test(loanId) ? await this.repo.findById(loanId) : undefined;
-    if (!loan || loan.groupId !== caller.groupId) fail('NOT_FOUND', 'Loan not found.');
-    const allowedUser = actor === 'owner' ? loan.ownerId : loan.borrowerId;
+    if (!loan || loan.groupId !== caller.groupId) fail(RpcErrorCode.NotFound, 'Loan not found.');
+    const allowedUser = actor === Actor.Owner ? loan.ownerId : loan.borrowerId;
     if (allowedUser !== caller.userId) {
-      fail('FORBIDDEN', actor === 'owner' ? 'Only the owner can do that.' : 'Only the borrower can do that.');
+      fail(RpcErrorCode.Forbidden, actor === Actor.Owner ? 'Only the owner can do that.' : 'Only the borrower can do that.');
     }
-    if (loan.status !== from) fail('CONFLICT', `This loan is already ${loan.status.replace('_', ' ')}.`);
+    if (loan.status !== from) fail(RpcErrorCode.Conflict, `This loan is already ${loan.status.replace('_', ' ')}.`);
     await check?.(loan);
 
     const updated = await this.repo.transition(loan.id, from, changes);
-    if (!updated) fail('CONFLICT', 'Something changed in the meantime. Refresh and try again.');
+    if (!updated) fail(RpcErrorCode.Conflict, 'Something changed in the meantime. Refresh and try again.');
     return this.toDto(updated);
   }
 
   private async ensureBookFree(loan: LoanRow): Promise<void> {
     const active = await this.repo.findByBooks([loan.bookId], ACTIVE_STATUSES);
-    if (active.length > 0) fail('CONFLICT', 'This book is already lent out. Mark it returned first.');
+    if (active.length > 0) fail(RpcErrorCode.Conflict, 'This book is already lent out. Mark it returned first.');
   }
 }

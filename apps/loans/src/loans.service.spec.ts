@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { RpcException } from '@nestjs/microservices';
-import type { Caller } from '@shelf-story/contracts';
+import { LoanStatus, RpcErrorCode, type Caller } from '@shelf-story/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { todayIn } from './dates.js';
 import type { LoanRow, NewLoanRow } from './db/schema.js';
@@ -12,7 +12,7 @@ class InMemoryLoansRepository implements LoansRepository {
   async insert(loan: NewLoanRow) {
     const row = {
       id: randomUUID(),
-      status: 'requested',
+      status: LoanStatus.Requested,
       message: null,
       requestedAt: new Date(),
       decidedAt: null,
@@ -29,8 +29,8 @@ class InMemoryLoansRepository implements LoansRepository {
   async transition(id: string, from: LoanRow['status'], changes: LoanChanges) {
     const row = this.rows.find((r) => r.id === id && r.status === from);
     if (!row) return undefined;
-    const becomesActive = (ACTIVE_STATUSES as readonly string[]).includes(changes.status ?? '');
-    if (becomesActive && this.rows.some((r) => r !== row && r.bookId === row.bookId && (ACTIVE_STATUSES as readonly string[]).includes(r.status))) {
+    const becomesActive = !!changes.status && ACTIVE_STATUSES.includes(changes.status);
+    if (becomesActive && this.rows.some((r) => r !== row && r.bookId === row.bookId && ACTIVE_STATUSES.includes(r.status))) {
       return undefined;
     }
     Object.assign(row, changes);
@@ -72,58 +72,58 @@ describe('LoansService', () => {
 
   it('runs the whole flow: request, approve, hand over, return', async () => {
     const loan = await service.request({ caller: sam, book, dueDate: '2027-01-10', message: ' Can I borrow it? ' });
-    expect(loan).toMatchObject({ status: 'requested', borrowerId: sam.userId, ownerId: owner.userId, message: 'Can I borrow it?' });
+    expect(loan).toMatchObject({ status: LoanStatus.Requested, borrowerId: sam.userId, ownerId: owner.userId, message: 'Can I borrow it?' });
 
-    expect((await service.approve(owner, loan.id)).status).toBe('approved');
-    expect((await service.handOver(owner, loan.id)).status).toBe('handed_over');
+    expect((await service.approve(owner, loan.id)).status).toBe(LoanStatus.Approved);
+    expect((await service.handOver(owner, loan.id)).status).toBe(LoanStatus.HandedOver);
     const returned = await service.markReturned(owner, loan.id);
-    expect(returned.status).toBe('returned');
+    expect(returned.status).toBe(LoanStatus.Returned);
     expect(returned.returnedAt).toBe(now.toISOString());
   });
 
   it('checks who may do each step', async () => {
     const loan = await service.request({ caller: sam, book, dueDate: '2027-01-10' });
-    expect(await code(service.approve(sam, loan.id))).toBe('FORBIDDEN');
-    expect(await code(service.cancel(owner, loan.id))).toBe('FORBIDDEN');
-    expect(await code(service.approve({ userId: owner.userId, groupId: randomUUID() }, loan.id))).toBe('NOT_FOUND');
-    expect((await service.cancel(sam, loan.id)).status).toBe('cancelled');
+    expect(await code(service.approve(sam, loan.id))).toBe(RpcErrorCode.Forbidden);
+    expect(await code(service.cancel(owner, loan.id))).toBe(RpcErrorCode.Forbidden);
+    expect(await code(service.approve({ userId: owner.userId, groupId: randomUUID() }, loan.id))).toBe(RpcErrorCode.NotFound);
+    expect((await service.cancel(sam, loan.id)).status).toBe(LoanStatus.Cancelled);
   });
 
   it('refuses steps out of order', async () => {
     const loan = await service.request({ caller: sam, book, dueDate: '2027-01-10' });
-    expect(await code(service.handOver(owner, loan.id))).toBe('CONFLICT');
+    expect(await code(service.handOver(owner, loan.id))).toBe(RpcErrorCode.Conflict);
     await service.decline(owner, loan.id);
-    expect(await code(service.approve(owner, loan.id))).toBe('CONFLICT');
+    expect(await code(service.approve(owner, loan.id))).toBe(RpcErrorCode.Conflict);
   });
 
   it('rejects requests for own, unlendable or other-group books', async () => {
-    expect(await code(service.request({ caller: owner, book, dueDate: '2027-01-10' }))).toBe('BAD_REQUEST');
-    expect(await code(service.request({ caller: sam, book: { ...book, lendable: false }, dueDate: '2027-01-10' }))).toBe('BAD_REQUEST');
-    expect(await code(service.request({ caller: sam, book: { ...book, groupId: randomUUID() }, dueDate: '2027-01-10' }))).toBe('NOT_FOUND');
+    expect(await code(service.request({ caller: owner, book, dueDate: '2027-01-10' }))).toBe(RpcErrorCode.BadRequest);
+    expect(await code(service.request({ caller: sam, book: { ...book, lendable: false }, dueDate: '2027-01-10' }))).toBe(RpcErrorCode.BadRequest);
+    expect(await code(service.request({ caller: sam, book: { ...book, groupId: randomUUID() }, dueDate: '2027-01-10' }))).toBe(RpcErrorCode.NotFound);
   });
 
   it('needs a real return date after today and within 180 days', async () => {
     for (const dueDate of ['2026-12-20', '2026-12-01', 'soon', '2027-02-30', '2027-07-01']) {
-      expect(await code(service.request({ caller: sam, book, dueDate }))).toBe('BAD_REQUEST');
+      expect(await code(service.request({ caller: sam, book, dueDate }))).toBe(RpcErrorCode.BadRequest);
     }
-    expect((await service.request({ caller: sam, book, dueDate: '2026-12-21' })).status).toBe('requested');
+    expect((await service.request({ caller: sam, book, dueDate: '2026-12-21' })).status).toBe(LoanStatus.Requested);
   });
 
   it('allows one open request per borrower per book', async () => {
     await service.request({ caller: sam, book, dueDate: '2027-01-10' });
-    expect(await code(service.request({ caller: sam, book, dueDate: '2027-01-12' }))).toBe('CONFLICT');
-    expect((await service.request({ caller: bea, book, dueDate: '2027-01-12' })).status).toBe('requested');
+    expect(await code(service.request({ caller: sam, book, dueDate: '2027-01-12' }))).toBe(RpcErrorCode.Conflict);
+    expect((await service.request({ caller: bea, book, dueDate: '2027-01-12' })).status).toBe(LoanStatus.Requested);
   });
 
   it('lends a copy to only one person at a time', async () => {
     const samLoan = await service.request({ caller: sam, book, dueDate: '2027-01-10' });
     const beaLoan = await service.request({ caller: bea, book, dueDate: '2027-01-10' });
     await service.approve(owner, samLoan.id);
-    expect(await code(service.approve(owner, beaLoan.id))).toBe('CONFLICT');
+    expect(await code(service.approve(owner, beaLoan.id))).toBe(RpcErrorCode.Conflict);
 
     await service.handOver(owner, samLoan.id);
     await service.markReturned(owner, samLoan.id);
-    expect((await service.approve(owner, beaLoan.id)).status).toBe('approved');
+    expect((await service.approve(owner, beaLoan.id)).status).toBe(LoanStatus.Approved);
   });
 
   it('marks a handed-over loan overdue once the due date has passed', async () => {

@@ -47,7 +47,7 @@ export class BooksResolver {
       bookIds: books.map((b) => b.id),
     });
     const dueByBook = new Map(active.map((loan) => [loan.bookId, loan.dueDate]));
-    return books.map((b) => ({ ...b, onLoanUntil: dueByBook.get(b.id) ?? null }));
+    return books.map((b) => ({ ...b, onLoanUntil: dueByBook.get(b.id) }));
   }
 
   @Query(() => [Member], { description: 'Everyone in your group, including you.' })

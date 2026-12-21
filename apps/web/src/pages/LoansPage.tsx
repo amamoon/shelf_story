@@ -3,10 +3,10 @@ import { Link } from 'react-router';
 import { gql } from '../api';
 import { BookCover } from '../components/BookList';
 import { formatDate } from '../dates';
-import { LOAN_FIELDS, STATUS_LABEL, type Loan } from '../loans';
+import { LOAN_FIELDS, LoanStatus, STATUS_LABEL, type Loan } from '../loans';
 import { useQuery } from '../useQuery';
 
-const FINISHED = new Set(['declined', 'cancelled', 'returned']);
+const FINISHED = new Set([LoanStatus.Declined, LoanStatus.Cancelled, LoanStatus.Returned]);
 
 export function LoansPage() {
   const { data, error, reload } = useQuery<{ myLoans: Loan[] }>(`query MyLoans { myLoans { ${LOAN_FIELDS} } }`);
@@ -14,8 +14,8 @@ export function LoansPage() {
   if (!data) return <p>Loading…</p>;
 
   const loans = data.myLoans;
-  const requests = loans.filter((l) => l.iAmOwner && l.status === 'requested');
-  const lent = loans.filter((l) => l.iAmOwner && (l.status === 'approved' || l.status === 'handed_over'));
+  const requests = loans.filter((l) => l.iAmOwner && l.status === LoanStatus.Requested);
+  const lent = loans.filter((l) => l.iAmOwner && (l.status === LoanStatus.Approved || l.status === LoanStatus.HandedOver));
   const borrowing = loans.filter((l) => !l.iAmOwner && !FINISHED.has(l.status));
   const history = loans.filter((l) => FINISHED.has(l.status));
 
@@ -91,7 +91,7 @@ function LoanRow({ loan, onChange }: { loan: Loan; onChange: () => void }) {
           {STATUS_LABEL[loan.status]} · return by {formatDate(loan.dueDate)}
         </span>
         {loan.overdue && <span className="tag tag-overdue">Overdue</span>}
-        {loan.message && loan.status === 'requested' && <span className="loan-message">“{loan.message}”</span>}
+        {loan.message && loan.status === LoanStatus.Requested && <span className="loan-message">“{loan.message}”</span>}
         {actions.length > 0 && (
           <div className="loan-actions">
             {actions.map((a) => (
