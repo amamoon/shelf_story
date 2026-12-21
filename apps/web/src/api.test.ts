@@ -7,6 +7,30 @@ function mockFetch(body: unknown, ok = true) {
   return fetchMock;
 }
 
+describe('tokenStore', () => {
+  afterEach(() => tokenStore.clear());
+
+  function openNewTab() {
+    sessionStorage.clear();
+  }
+
+  it('keeps each tab signed in as its own user', () => {
+    tokenStore.set('ada-token');
+    const firstTab = sessionStorage.getItem('shelf-story.token');
+
+    openNewTab();
+    expect(tokenStore.get()).toBe('ada-token');
+    tokenStore.clear();
+    tokenStore.set('sam-token');
+
+    sessionStorage.setItem('shelf-story.token', firstTab!);
+    expect(tokenStore.get()).toBe('ada-token');
+
+    openNewTab();
+    expect(tokenStore.get()).toBe('sam-token');
+  });
+});
+
 describe('gql', () => {
   afterEach(() => {
     vi.unstubAllGlobals();

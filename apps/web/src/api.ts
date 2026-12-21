@@ -9,10 +9,22 @@ export class ApiError extends Error {
 
 const TOKEN_KEY = 'shelf-story.token';
 
+function adoptLastSignIn(): string | null {
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) sessionStorage.setItem(TOKEN_KEY, token);
+  return token;
+}
+
 export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (token: string) => localStorage.setItem(TOKEN_KEY, token),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  get: () => sessionStorage.getItem(TOKEN_KEY) ?? adoptLastSignIn(),
+  set: (token: string) => {
+    sessionStorage.setItem(TOKEN_KEY, token);
+    localStorage.setItem(TOKEN_KEY, token);
+  },
+  clear: () => {
+    sessionStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem(TOKEN_KEY);
+  },
 };
 
 const API_URL = import.meta.env.VITE_API_URL ?? '/graphql';
