@@ -9,6 +9,7 @@
       "outputs": ["{projectRoot}/dist"]
     },
     "serve": {
+      "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
         "command": "concurrently -k -n tsc,node \"tsc -p apps/gateway/tsconfig.app.json --watch --preserveWatchOutput\" \"node --env-file-if-exists=.env --watch-path=apps/gateway/dist apps/gateway/dist/main.js\""
