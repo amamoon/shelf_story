@@ -41,7 +41,6 @@ export class BooksResolver {
     @Inject(LOANS_SERVICE) private readonly loans: ClientProxy,
   ) {}
 
-  /** Adds `onLoanUntil` to each book with one call to the loans service. */
   private async withLoanInfo(user: RequestUser, books: BookDto[]): Promise<Book[]> {
     const active = await send<LoanDto[], ActiveLoansForBooksPayload>(this.loans, LoansPatterns.activeForBooks, {
       caller: caller(user),

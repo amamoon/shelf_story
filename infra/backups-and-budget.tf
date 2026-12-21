@@ -1,4 +1,3 @@
-# Daily snapshot of the server's disk (database included), keeping the last 7.
 resource "aws_iam_role" "dlm" {
   name = "shelf-story-dlm"
   assume_role_policy = jsonencode({
@@ -32,7 +31,7 @@ resource "aws_dlm_lifecycle_policy" "daily" {
       create_rule {
         interval      = 24
         interval_unit = "HOURS"
-        times         = ["16:00"] # UTC; 3 AM in Sydney
+        times         = ["16:00"]
       }
       retain_rule {
         count = 7
@@ -42,7 +41,6 @@ resource "aws_dlm_lifecycle_policy" "daily" {
   }
 }
 
-# Emails you if this month's spend is forecast to pass the budget, or actually passes 80% of it.
 resource "aws_budgets_budget" "monthly" {
   name         = "shelf-story-monthly"
   budget_type  = "COST"

@@ -11,7 +11,6 @@ import {
 } from '@shelf-story/contracts';
 import { AuthService } from './auth.service.js';
 
-/** The auth service's public surface: one handler per message pattern in @shelf-story/contracts. */
 @Controller()
 export class AuthController {
   constructor(private readonly auth: AuthService) {}

@@ -14,7 +14,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(() => tokenStore.get() !== null);
 
-  // On first load, if a token is saved, ask the gateway who it belongs to.
   useEffect(() => {
     if (!tokenStore.get()) return;
     gql<{ me: User }>(`query Me { me { ${USER_FIELDS} } }`)

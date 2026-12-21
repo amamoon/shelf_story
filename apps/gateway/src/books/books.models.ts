@@ -1,7 +1,6 @@
 import { Field, ID, InputType, ObjectType } from '@nestjs/graphql';
 import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
 
-/** Another person in your group, as everyone in the group can see them. */
 @ObjectType()
 export class Member {
   @Field(() => ID) id: string;

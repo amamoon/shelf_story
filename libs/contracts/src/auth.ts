@@ -1,8 +1,3 @@
-/**
- * Messages the auth service answers over NestJS TCP transport.
- * The gateway sends `{ cmd }` patterns with the matching payload type
- * and receives the matching result type.
- */
 export const AuthPatterns = {
   register: { cmd: 'auth.register' },
   login: { cmd: 'auth.login' },
@@ -23,7 +18,6 @@ export interface UserDto {
   createdAt: string;
 }
 
-/** What the JWT carries. The gateway trusts it after verifying the signature. */
 export interface AuthTokenClaims {
   sub: string;
   groupId: string;
@@ -52,7 +46,6 @@ export interface GetUserPayload {
 }
 
 export interface CreateInvitePayload {
-  /** The user asking. Only admins may create invites. */
   userId: string;
 }
 

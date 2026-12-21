@@ -1,7 +1,3 @@
-/**
- * A tiny GraphQL client: POST the query, return `data`, or throw the first error.
- * No caching or magic; each page asks for what it needs.
- */
 export class ApiError extends Error {
   constructor(
     message: string,

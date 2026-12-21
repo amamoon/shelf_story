@@ -1,8 +1,3 @@
-/**
- * Creates the group and its admin account, so the admin can sign in and send invites.
- *
- *   npm run seed:admin -- "Family & Friends" you@example.com "Your Name" "a-strong-password"
- */
 import { eq } from 'drizzle-orm';
 import { loadConfig } from './config.js';
 import { createDatabase, runMigrations } from './db/database.js';

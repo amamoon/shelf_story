@@ -104,14 +104,12 @@ export class LoansService {
     return rows.map((row) => this.toDto(row));
   }
 
-  /** The current loan (approved or handed over) for each book that has one. */
   async activeForBooks(caller: Caller, bookIds: string[]): Promise<LoanDto[]> {
     const ids = bookIds.filter((id) => UUID.test(id));
     const rows = await this.repo.findByBooks(ids, ACTIVE_STATUSES);
     return rows.filter((row) => row.groupId === caller.groupId).map((row) => this.toDto(row));
   }
 
-  /** The caller's own open request or loan for a book, if any. */
   async myOpenForBook(caller: Caller, bookId: string): Promise<LoanDto | null> {
     if (!UUID.test(bookId)) return null;
     const rows = await this.repo.findByBooks([bookId], OPEN_STATUSES);

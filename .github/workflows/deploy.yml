@@ -1,7 +1,5 @@
 name: Deploy
 
-# Builds the image, pushes it to ECR and restarts the server, on every push to main.
-# Does nothing until the repository variables from `terraform output github_variables` are set.
 on:
   push:
     branches: [main]

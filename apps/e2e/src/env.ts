@@ -1,4 +1,3 @@
-/** Ports and database used only by the end-to-end tests, so they never touch your dev data. */
 export const E2E_DATABASE_URL =
   process.env.E2E_DATABASE_URL ?? 'postgres://shelf:shelf@localhost:5432/shelf_story_e2e';
 

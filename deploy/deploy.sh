@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Runs on the server (as root) with the deploy files from the image in ./ next to it.
-#   deploy.sh <image-uri>
-# Reads secrets from SSM Parameter Store, writes .env, then (re)starts everything.
 set -euo pipefail
 
 IMAGE="$1"

@@ -3,7 +3,6 @@ import { NavLink, Outlet, useLocation } from 'react-router';
 import { gql } from '../api';
 import { useAuth } from '../auth';
 
-/** Requests waiting for my answer plus my overdue loans; shown as a badge on "Loans". */
 function useLoansBadge() {
   const location = useLocation();
   const [count, setCount] = useState(0);

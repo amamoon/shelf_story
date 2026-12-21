@@ -10,11 +10,6 @@ export interface RequestUser {
   role: AuthTokenClaims['role'];
 }
 
-/**
- * Reads `Authorization: Bearer <token>`, checks the signature with the secret
- * shared with the auth service, and puts the claims on the request.
- * A Google strategy can sit beside this one later.
- */
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
   constructor(@Inject(GATEWAY_CONFIG) config: GatewayConfig) {

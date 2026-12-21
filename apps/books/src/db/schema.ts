@@ -1,13 +1,7 @@
 import { boolean, index, pgSchema, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
-/** The books service owns every table in the `books` Postgres schema and nothing outside it. */
 export const booksSchema = pgSchema('books');
 
-/**
- * One physical copy on someone's shelf. A "shelf" is all the books with the same owner.
- * owner_id and group_id point at auth.users / auth.groups, but there is no foreign key
- * across services; the gateway only ever passes ids it got from a verified token.
- */
 export const books = booksSchema.table(
   'books',
   {

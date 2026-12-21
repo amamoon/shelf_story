@@ -5,11 +5,6 @@ import { firstValueFrom, timeout } from 'rxjs';
 
 const RPC_TIMEOUT_MS = 5000;
 
-/**
- * Sends one message to a service and waits for its reply.
- * Service errors ({ code, message }) become GraphQL errors with the same code,
- * so the web app can show the message and branch on `extensions.code`.
- */
 export async function send<TResult, TPayload>(
   client: ClientProxy,
   pattern: { cmd: string },

@@ -1,4 +1,3 @@
-/** Messages the books service answers over NestJS TCP transport. */
 export const BooksPatterns = {
   lookupIsbn: { cmd: 'books.lookupIsbn' },
   create: { cmd: 'books.create' },
@@ -21,7 +20,6 @@ export interface BookDto {
   createdAt: string;
 }
 
-/** Details found for an ISBN, used to pre-fill the add-book form. */
 export interface IsbnLookupDto {
   isbn: string;
   title: string;
@@ -33,7 +31,6 @@ export interface LookupIsbnPayload {
   isbn: string;
 }
 
-/** Who is asking. Every books message is scoped to the caller's group. */
 export interface Caller {
   userId: string;
   groupId: string;

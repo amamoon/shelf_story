@@ -8,7 +8,6 @@ export const OPEN_STATUSES = ['requested', 'approved', 'handed_over'] as const;
 
 export type LoanChanges = Partial<Pick<LoanRow, 'status' | 'decidedAt' | 'handedOverAt' | 'returnedAt'>>;
 
-/** Storage the loans service needs. Unit tests use an in-memory version. */
 export interface LoansRepository {
   insert(loan: NewLoanRow): Promise<LoanRow>;
   findById(id: string): Promise<LoanRow | undefined>;

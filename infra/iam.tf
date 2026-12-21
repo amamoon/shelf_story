@@ -1,7 +1,5 @@
 data "aws_caller_identity" "current" {}
 
-# ---- The server ----
-
 resource "aws_iam_role" "server" {
   name = "shelf-story-server"
   assume_role_policy = jsonencode({
@@ -14,7 +12,6 @@ resource "aws_iam_role" "server" {
   })
 }
 
-# Session Manager (shell access without SSH) and Run Command (deploys).
 resource "aws_iam_role_policy_attachment" "server_ssm" {
   role       = aws_iam_role.server.name
   policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
@@ -43,8 +40,6 @@ resource "aws_iam_instance_profile" "server" {
   role = aws_iam_role.server.name
 }
 
-# ---- GitHub Actions deploys (no stored AWS keys; GitHub proves who it is with OIDC) ----
-
 resource "aws_iam_openid_connect_provider" "github" {
   count          = var.create_github_oidc_provider ? 1 : 0
   url            = "https://token.actions.githubusercontent.com"
@@ -66,7 +61,6 @@ resource "aws_iam_role" "deploy" {
       Condition = {
         StringEquals = {
           "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          # Only workflows running on main in this repo can deploy.
           "token.actions.githubusercontent.com:sub" = "repo:${var.github_repository}:ref:refs/heads/main"
         }
       }
