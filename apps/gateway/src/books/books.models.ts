@@ -23,6 +23,8 @@ export class Book {
     description: 'Return date (YYYY-MM-DD) if the book is currently lent out or promised to someone.',
   })
   onLoanUntil?: string;
+  borrowerId?: string;
+  onBorrowersShelf?: boolean;
 }
 
 @ObjectType()

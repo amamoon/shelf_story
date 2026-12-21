@@ -20,6 +20,7 @@ export interface LoansRepository {
   transition(id: string, fromStatus: LoanRow['status'], changes: LoanChanges): Promise<LoanRow | undefined>;
   listForUser(groupId: string, userId: string): Promise<LoanRow[]>;
   findByBooks(bookIds: string[], statuses: readonly LoanRow['status'][]): Promise<LoanRow[]>;
+  findByBorrower(groupId: string, borrowerId: string, statuses: readonly LoanRow['status'][]): Promise<LoanRow[]>;
 }
 
 export const LOANS_REPOSITORY = Symbol('LOANS_REPOSITORY');
@@ -66,6 +67,13 @@ export class DrizzleLoansRepository implements LoansRepository {
     return this.db.query.loans.findMany({
       where: and(inArray(loans.bookId, bookIds), inArray(loans.status, [...statuses])),
       orderBy: desc(loans.requestedAt),
+    });
+  }
+
+  async findByBorrower(groupId: string, borrowerId: string, statuses: readonly LoanRow['status'][]) {
+    return this.db.query.loans.findMany({
+      where: and(eq(loans.groupId, groupId), eq(loans.borrowerId, borrowerId), inArray(loans.status, [...statuses])),
+      orderBy: desc(loans.decidedAt),
     });
   }
 }

@@ -2,18 +2,18 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { gql } from '../api';
 import { BookCover, CoverSize } from '../components/BookList';
-import { BOOK_FIELDS, type Book, type Member } from '../books';
+import { BOOK_FIELDS, type Book } from '../books';
 import { daysFromToday, formatDate } from '../dates';
 import { LoanStatus, STATUS_LABEL, type Loan } from '../loans';
 import { useQuery } from '../useQuery';
 
 type MyLoan = Pick<Loan, 'id' | 'status' | 'dueDate' | 'overdue'>;
-type BookDetail = Book & { isMine: boolean; owner: Member; myLoan: MyLoan | null };
+type BookDetail = Book & { isMine: boolean; myLoan: MyLoan | null };
 
 export function BookPage() {
   const { id = '' } = useParams();
   const { data, error, reload } = useQuery<{ book: BookDetail }>(
-    `query Book($id: ID!) { book(id: $id) { ${BOOK_FIELDS} isMine owner { id name } myLoan { id status dueDate overdue } } }`,
+    `query Book($id: ID!) { book(id: $id) { ${BOOK_FIELDS} isMine myLoan { id status dueDate overdue } } }`,
     { id },
   );
 

@@ -42,7 +42,7 @@ describe('borrowing a book, end to end', () => {
   });
 
   it('runs request, approve, hand over and return between two people', async () => {
-    const request = `mutation($input: RequestLoanInput!) { requestLoan(input: $input) { id status dueDate } }`;
+    const request = `mutation($input: RequestLoanInput!) { requestLoan(input: $input) { id status dueDate borrowerId } }`;
     const dueDate = isoDaysFromNow(21);
 
     const { requestLoan: samLoan } = await sam.gql(request, { input: { bookId, dueDate, message: 'Please!' } });
@@ -63,6 +63,11 @@ describe('borrowing a book, end to end', () => {
 
     const { book: beaView } = await bea.gql(`query($id: ID!) { book(id: $id) { ${BOOK} } }`, { id: bookId });
     expect(beaView.onLoanUntil).toBe(dueDate);
+    const shelfQuery = `query($id: ID!) { shelf(ownerId: $id) { id onLoanUntil borrowed owner { name } borrower { name } } }`;
+    const { shelf: samShelf } = await bea.gql(shelfQuery, { id: samLoan.borrowerId });
+    expect(samShelf).toEqual([{ id: bookId, onLoanUntil: dueDate, borrowed: true, owner: { name: 'Ada' }, borrower: { name: 'sam' } }]);
+    const { myShelf: adaShelf } = await ada.gql(`{ myShelf { id borrowed borrower { name } } }`);
+    expect(adaShelf.find((b: { id: string }) => b.id === bookId)).toEqual({ id: bookId, borrowed: false, borrower: { name: 'sam' } });
     expect(await ada.errorCode(`mutation($id: ID!) { removeBook(id: $id) }`, { id: bookId })).toBe('CONFLICT');
 
     await ada.gql(`mutation($id: ID!) { markHandedOver(id: $id) { status } }`, { id: samLoan.id });
@@ -74,6 +79,8 @@ describe('borrowing a book, end to end', () => {
 
     const { book: after } = await bea.gql(`query($id: ID!) { book(id: $id) { ${BOOK} } }`, { id: bookId });
     expect(after.onLoanUntil).toBeNull();
+    const { myShelf: samShelfAfter } = await sam.gql(`{ myShelf { id } }`);
+    expect(samShelfAfter).toEqual([]);
 
     const { approveLoan } = await ada.gql(`mutation($id: ID!) { approveLoan(id: $id) { status } }`, { id: beaLoan.id });
     expect(approveLoan.status).toBe('approved');
