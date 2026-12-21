@@ -9,10 +9,9 @@
       "outputs": ["{projectRoot}/dist"]
     },
     "serve": {
-      "dependsOn": ["build"],
       "executor": "nx:run-commands",
       "options": {
-        "command": "concurrently -k -n tsc,node \"tsc -p apps/auth/tsconfig.app.json --watch --preserveWatchOutput\" \"node --env-file-if-exists=.env --watch-path=apps/auth/dist apps/auth/dist/main.js\""
+        "command": "tsc-watch -p apps/auth/tsconfig.app.json --preserveWatchOutput --onSuccess \"node --env-file-if-exists=.env apps/auth/dist/main.js\""
       }
     },
     "typecheck": {
@@ -29,7 +28,6 @@
     },
     "seed-admin": {
       "executor": "nx:run-commands",
-      "dependsOn": ["build"],
       "options": { "command": "node --env-file-if-exists=.env apps/auth/dist/seed-admin.js" }
     }
   }
