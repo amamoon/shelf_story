@@ -7,7 +7,7 @@ export const BooksPatterns = {
   get: { cmd: 'books.get' },
 };
 
-export interface BookDto {
+export interface Book {
   id: string;
   groupId: string;
   ownerId: string;
@@ -20,7 +20,7 @@ export interface BookDto {
   createdAt: string;
 }
 
-export interface IsbnLookupDto {
+export interface IsbnLookup {
   isbn: string;
   title: string;
   authors: string;

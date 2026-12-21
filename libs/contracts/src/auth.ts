@@ -12,7 +12,7 @@ export enum UserRole {
   Member = 'member',
 }
 
-export interface UserDto {
+export interface User {
   id: string;
   groupId: string;
   email: string;
@@ -29,7 +29,7 @@ export interface AuthTokenClaims {
 
 export interface AuthResult {
   token: string;
-  user: UserDto;
+  user: User;
 }
 
 export interface RegisterPayload {
@@ -52,7 +52,7 @@ export interface CreateInvitePayload {
   userId: string;
 }
 
-export interface InviteDto {
+export interface Invite {
   token: string;
   groupId: string;
   expiresAt: string;
@@ -62,7 +62,7 @@ export interface PreviewInvitePayload {
   token: string;
 }
 
-export interface InvitePreviewDto {
+export interface InvitePreview {
   valid: boolean;
   groupName: string | null;
 }

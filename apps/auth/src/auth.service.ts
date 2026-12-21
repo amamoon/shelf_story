@@ -5,12 +5,12 @@ import { RpcException } from '@nestjs/microservices';
 import type {
   AuthResult,
   AuthTokenClaims,
-  InviteDto,
-  InvitePreviewDto,
+  Invite,
+  InvitePreview,
   LoginPayload,
   RegisterPayload,
   RpcErrorBody,
-  UserDto,
+  User,
 } from '@shelf-story/contracts';
 import { RpcErrorCode, UserRole } from '@shelf-story/contracts';
 import { AUTH_REPOSITORY, type AuthRepository } from './auth.repository.js';
@@ -28,7 +28,7 @@ export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-export function toUserDto(row: UserRow): UserDto {
+export function toUser(row: UserRow): User {
   return {
     id: row.id,
     groupId: row.groupId,
@@ -92,18 +92,18 @@ export class AuthService {
     return this.issue(user);
   }
 
-  async getUser(userId: string): Promise<UserDto> {
+  async getUser(userId: string): Promise<User> {
     const user = await this.repo.findUserById(userId);
     if (!user) fail(RpcErrorCode.NotFound, 'User not found.');
-    return toUserDto(user);
+    return toUser(user);
   }
 
-  async listMembers(groupId: string): Promise<UserDto[]> {
+  async listMembers(groupId: string): Promise<User[]> {
     const rows = await this.repo.listUsersInGroup(groupId);
-    return rows.map(toUserDto);
+    return rows.map(toUser);
   }
 
-  async createInvite(userId: string): Promise<InviteDto> {
+  async createInvite(userId: string): Promise<Invite> {
     const user = await this.repo.findUserById(userId);
     if (!user) fail(RpcErrorCode.Unauthenticated, 'Please sign in again.');
     if (user.role !== UserRole.Admin) fail(RpcErrorCode.Forbidden, 'Only the admin can create invites.');
@@ -118,7 +118,7 @@ export class AuthService {
     return { token: invite.token, groupId: invite.groupId, expiresAt: invite.expiresAt.toISOString() };
   }
 
-  async previewInvite(token: string): Promise<InvitePreviewDto> {
+  async previewInvite(token: string): Promise<InvitePreview> {
     const invite = await this.repo.findInvite(token);
     if (!isUsable(invite, this.now())) return { valid: false, groupName: null };
     const group = await this.repo.findGroupById(invite.groupId);
@@ -127,6 +127,6 @@ export class AuthService {
 
   private async issue(user: UserRow): Promise<AuthResult> {
     const claims: AuthTokenClaims = { sub: user.id, groupId: user.groupId, role: user.role };
-    return { token: await this.jwt.signAsync(claims), user: toUserDto(user) };
+    return { token: await this.jwt.signAsync(claims), user: toUser(user) };
   }
 }
