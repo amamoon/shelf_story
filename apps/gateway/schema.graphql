@@ -18,6 +18,14 @@ type AuthPayload {
 
 type Book {
   authors: String!
+
+  """
+  True when the book is listed on a shelf because that shelf's owner is borrowing it, not because they own it.
+  """
+  borrowed: Boolean!
+
+  """Who has this book, or has been promised it, if it is lent out."""
+  borrower: Member
   coverUrl: String
   createdAt: String!
   id: ID!

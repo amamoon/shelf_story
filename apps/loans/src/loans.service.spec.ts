@@ -42,6 +42,9 @@ class InMemoryLoansRepository implements LoansRepository {
   async findByBooks(bookIds: string[], statuses: readonly LoanRow['status'][]) {
     return this.rows.filter((r) => bookIds.includes(r.bookId) && statuses.includes(r.status));
   }
+  async findByBorrower(groupId: string, borrowerId: string, statuses: readonly LoanRow['status'][]) {
+    return this.rows.filter((r) => r.groupId === groupId && r.borrowerId === borrowerId && statuses.includes(r.status));
+  }
 }
 
 async function code(promise: Promise<unknown>) {
@@ -147,6 +150,21 @@ describe('LoansService', () => {
     await service.approve(owner, loan.id);
     const active = await service.activeForBooks(bea, [book.id, 'junk']);
     expect(active.map((l) => l.dueDate)).toEqual(['2027-01-10']);
+  });
+
+  it("lists a borrower's books from approval until they are returned", async () => {
+    const loan = await service.request({ caller: sam, book, dueDate: '2027-01-10' });
+    expect(await service.activeForBorrower(bea, sam.userId)).toEqual([]);
+
+    await service.approve(owner, loan.id);
+    expect((await service.activeForBorrower(bea, sam.userId)).map((l) => l.bookId)).toEqual([book.id]);
+    await service.handOver(owner, loan.id);
+    expect(await service.activeForBorrower(sam, sam.userId)).toHaveLength(1);
+    expect(await service.activeForBorrower({ userId: sam.userId, groupId: randomUUID() }, sam.userId)).toEqual([]);
+
+    await service.markReturned(owner, loan.id);
+    expect(await service.activeForBorrower(sam, sam.userId)).toEqual([]);
+    expect(await service.activeForBorrower(sam, 'junk')).toEqual([]);
   });
 });
 

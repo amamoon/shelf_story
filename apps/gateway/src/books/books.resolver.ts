@@ -6,6 +6,7 @@ import {
   BooksPatterns,
   LoansPatterns,
   type ActiveLoansForBooksPayload,
+  type ActiveLoansForBorrowerPayload,
   type LoanDto,
   type MyOpenLoanForBookPayload,
   type BookDto,
@@ -46,8 +47,27 @@ export class BooksResolver {
       caller: caller(user),
       bookIds: books.map((b) => b.id),
     });
-    const dueByBook = new Map(active.map((loan) => [loan.bookId, loan.dueDate]));
-    return books.map((b) => ({ ...b, onLoanUntil: dueByBook.get(b.id) }));
+    const loanByBook = new Map(active.map((loan) => [loan.bookId, loan]));
+    return books.map((b) => {
+      const loan = loanByBook.get(b.id);
+      return { ...b, onLoanUntil: loan?.dueDate, borrowerId: loan?.borrowerId };
+    });
+  }
+
+  private async borrowedBy(user: RequestUser, borrowerId: string): Promise<Book[]> {
+    const loans = await send<LoanDto[], ActiveLoansForBorrowerPayload>(this.loans, LoansPatterns.activeForBorrower, {
+      caller: caller(user),
+      borrowerId,
+    });
+    const books = await Promise.all(
+      loans.map((loan) =>
+        send<BookDto, GetBookPayload>(this.books, BooksPatterns.get, { caller: caller(user), bookId: loan.bookId }).then(
+          (book): Book => ({ ...book, onLoanUntil: loan.dueDate, borrowerId, onBorrowersShelf: true }),
+          () => null,
+        ),
+      ),
+    );
+    return books.filter((book) => book !== null);
   }
 
   @Query(() => [Member], { description: 'Everyone in your group, including you.' })
@@ -65,11 +85,11 @@ export class BooksResolver {
 
   @Query(() => [Book], { description: "A group member's books." })
   async shelf(@CurrentUser() user: RequestUser, @Args('ownerId', { type: () => ID }) ownerId: string) {
-    const books = await send<BookDto[], ListBooksByOwnerPayload>(this.books, BooksPatterns.listByOwner, {
-      caller: caller(user),
-      ownerId,
-    });
-    return this.withLoanInfo(user, books);
+    const [owned, borrowed] = await Promise.all([
+      send<BookDto[], ListBooksByOwnerPayload>(this.books, BooksPatterns.listByOwner, { caller: caller(user), ownerId }),
+      this.borrowedBy(user, ownerId),
+    ]);
+    return [...(await this.withLoanInfo(user, owned)), ...borrowed];
   }
 
   @Query(() => Book)
@@ -119,6 +139,19 @@ export class BooksResolver {
   @ResolveField(() => Member)
   async owner(@Parent() book: Book): Promise<Member> {
     return toMember(await send<UserDto, GetUserPayload>(this.auth, AuthPatterns.getUser, { userId: book.ownerId }));
+  }
+
+  @ResolveField(() => Member, { nullable: true, description: 'Who has this book, or has been promised it, if it is lent out.' })
+  async borrower(@Parent() book: Book): Promise<Member | null> {
+    if (!book.borrowerId) return null;
+    return toMember(await send<UserDto, GetUserPayload>(this.auth, AuthPatterns.getUser, { userId: book.borrowerId }));
+  }
+
+  @ResolveField(() => Boolean, {
+    description: "True when the book is listed on a shelf because that shelf's owner is borrowing it, not because they own it.",
+  })
+  borrowed(@Parent() book: Book): boolean {
+    return book.onBorrowersShelf ?? false;
   }
 
   @ResolveField(() => Loan, { nullable: true, description: 'Your own open request or loan for this book, if any.' })

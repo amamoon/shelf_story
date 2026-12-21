@@ -3,6 +3,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 import {
   LoansPatterns,
   type ActiveLoansForBooksPayload,
+  type ActiveLoansForBorrowerPayload,
   type ListLoansForUserPayload,
   type LoanActionPayload,
   type MyOpenLoanForBookPayload,
@@ -57,5 +58,10 @@ export class LoansController {
   @MessagePattern(LoansPatterns.myOpenForBook)
   myOpenForBook(@Payload() { caller, bookId }: MyOpenLoanForBookPayload) {
     return this.loans.myOpenForBook(caller, bookId);
+  }
+
+  @MessagePattern(LoansPatterns.activeForBorrower)
+  activeForBorrower(@Payload() { caller, borrowerId }: ActiveLoansForBorrowerPayload) {
+    return this.loans.activeForBorrower(caller, borrowerId);
   }
 }

@@ -308,6 +308,11 @@ button.danger-text {
   color: #7a5b00;
 }
 
+.tag-borrowed {
+  background: #e0ecfb;
+  color: #1d4f91;
+}
+
 .tag-overdue {
   background: #fde4e1;
   color: #b42318;

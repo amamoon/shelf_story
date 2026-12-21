@@ -113,6 +113,12 @@ export class LoansService {
     return rows.filter((row) => row.groupId === caller.groupId).map((row) => this.toDto(row));
   }
 
+  async activeForBorrower(caller: Caller, borrowerId: string): Promise<LoanDto[]> {
+    if (!UUID.test(borrowerId)) return [];
+    const rows = await this.repo.findByBorrower(caller.groupId, borrowerId, ACTIVE_STATUSES);
+    return rows.map((row) => this.toDto(row));
+  }
+
   async myOpenForBook(caller: Caller, bookId: string): Promise<LoanDto | null> {
     if (!UUID.test(bookId)) return null;
     const rows = await this.repo.findByBooks([bookId], OPEN_STATUSES);

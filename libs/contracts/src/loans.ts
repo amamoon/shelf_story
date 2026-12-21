@@ -10,6 +10,7 @@ export const LoansPatterns = {
   listForUser: { cmd: 'loans.listForUser' },
   activeForBooks: { cmd: 'loans.activeForBooks' },
   myOpenForBook: { cmd: 'loans.myOpenForBook' },
+  activeForBorrower: { cmd: 'loans.activeForBorrower' },
 };
 
 /**
@@ -65,4 +66,9 @@ export interface ActiveLoansForBooksPayload {
 export interface MyOpenLoanForBookPayload {
   caller: Caller;
   bookId: string;
+}
+
+export interface ActiveLoansForBorrowerPayload {
+  caller: Caller;
+  borrowerId: string;
 }

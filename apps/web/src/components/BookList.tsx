@@ -28,12 +28,25 @@ export function BookList({ books, empty }: { books: Book[]; empty: string }) {
             <span>
               <strong>{book.title}</strong>
               {book.authors && <span className="muted">{book.authors}</span>}
-              {book.onLoanUntil && <span className="tag tag-loan">On loan until {formatDate(book.onLoanUntil)}</span>}
-              {!book.lendable && <span className="tag">Not lendable</span>}
+              <LoanTag book={book} />
+              {!book.lendable && !book.borrowed && <span className="tag">Not lendable</span>}
             </span>
           </Link>
         </li>
       ))}
     </ul>
   );
+}
+
+function LoanTag({ book }: { book: Book }) {
+  if (!book.onLoanUntil) return null;
+  const due = formatDate(book.onLoanUntil);
+  if (book.borrowed) {
+    return (
+      <span className="tag tag-borrowed">
+        Borrowed from {book.owner.name} · due {due}
+      </span>
+    );
+  }
+  return <span className="tag tag-loan">{book.borrower ? `Lent to ${book.borrower.name}` : 'On loan'} until {due}</span>;
 }
