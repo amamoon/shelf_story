@@ -1,4 +1,4 @@
-import type { IsbnLookupDto } from '@shelf-story/contracts';
+import type { IsbnLookup } from '@shelf-story/contracts';
 
 export function normalizeIsbn(input: string): string | null {
   const isbn = input.replace(/[\s-]/g, '').toUpperCase();
@@ -13,8 +13,8 @@ export function normalizeIsbn(input: string): string | null {
   return null;
 }
 
-export interface IsbnLookup {
-  lookup(isbn: string): Promise<IsbnLookupDto | null>;
+export interface IsbnLookupClient {
+  lookup(isbn: string): Promise<IsbnLookup | null>;
 }
 
 export const ISBN_LOOKUP = Symbol('ISBN_LOOKUP');
@@ -26,7 +26,7 @@ interface OpenLibraryBook {
   cover?: { small?: string; medium?: string; large?: string };
 }
 
-export function fromOpenLibrary(isbn: string, book: OpenLibraryBook | undefined): IsbnLookupDto | null {
+export function fromOpenLibrary(isbn: string, book: OpenLibraryBook | undefined): IsbnLookup | null {
   if (!book?.title) return null;
   return {
     isbn,
@@ -36,10 +36,10 @@ export function fromOpenLibrary(isbn: string, book: OpenLibraryBook | undefined)
   };
 }
 
-export class OpenLibraryIsbnLookup implements IsbnLookup {
+export class OpenLibraryIsbnLookup implements IsbnLookupClient {
   constructor(private readonly fetchImpl: typeof fetch = fetch) {}
 
-  async lookup(isbn: string): Promise<IsbnLookupDto | null> {
+  async lookup(isbn: string): Promise<IsbnLookup | null> {
     const key = `ISBN:${isbn}`;
     const url = `https://openlibrary.org/api/books?bibkeys=${encodeURIComponent(key)}&format=json&jscmd=data`;
     const response = await this.fetchImpl(url, {

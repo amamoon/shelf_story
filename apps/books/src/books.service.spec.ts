@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { BookChanges, BooksRepository } from './books.repository.js';
 import { BooksService } from './books.service.js';
 import type { BookRow, NewBookRow } from './db/schema.js';
-import type { IsbnLookup } from './isbn.js';
+import type { IsbnLookupClient } from './isbn.js';
 
 class InMemoryBooksRepository implements BooksRepository {
   rows: BookRow[] = [];
@@ -55,7 +55,7 @@ describe('BooksService', () => {
   const friend: Caller = { userId: randomUUID(), groupId };
   const stranger: Caller = { userId: randomUUID(), groupId: randomUUID() };
   let repo: InMemoryBooksRepository;
-  let lookup: IsbnLookup;
+  let lookup: IsbnLookupClient;
   let service: BooksService;
 
   beforeEach(() => {
