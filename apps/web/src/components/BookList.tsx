@@ -2,7 +2,12 @@ import { Link } from 'react-router';
 import type { Book } from '../books';
 import { formatDate } from '../dates';
 
-export function BookCover({ book, size = 'small' }: { book: Pick<Book, 'coverUrl' | 'title'>; size?: 'small' | 'large' }) {
+export enum CoverSize {
+  Small = 'small',
+  Large = 'large',
+}
+
+export function BookCover({ book, size = CoverSize.Small }: { book: Pick<Book, 'coverUrl' | 'title'>; size?: CoverSize }) {
   return book.coverUrl ? (
     <img className={`cover cover-${size}`} src={book.coverUrl} alt="" loading="lazy" />
   ) : (

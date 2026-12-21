@@ -8,6 +8,7 @@ import type {
   RpcErrorBody,
   UpdateBookPayload,
 } from '@shelf-story/contracts';
+import { RpcErrorCode } from '@shelf-story/contracts';
 import { BOOKS_REPOSITORY, type BookChanges, type BooksRepository } from './books.repository.js';
 import type { BookRow } from './db/schema.js';
 import { ISBN_LOOKUP, normalizeIsbn, type IsbnLookup } from './isbn.js';
@@ -16,7 +17,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_TITLE = 300;
 const MAX_NOTE = 1000;
 
-function fail(code: RpcErrorBody['code'], message: string): never {
+function fail(code: RpcErrorCode, message: string): never {
   throw new RpcException({ code, message } satisfies RpcErrorBody);
 }
 
@@ -26,7 +27,7 @@ export function toBookDto(row: BookRow): BookDto {
 
 function cleanText(value: string, field: string, max: number): string {
   const trimmed = value.trim();
-  if (trimmed.length > max) fail('BAD_REQUEST', `${field} is too long.`);
+  if (trimmed.length > max) fail(RpcErrorCode.BadRequest, `${field} is too long.`);
   return trimmed;
 }
 
@@ -46,7 +47,7 @@ export class BooksService {
 
   async lookupIsbn(input: string): Promise<IsbnLookupDto | null> {
     const isbn = normalizeIsbn(input);
-    if (!isbn) fail('BAD_REQUEST', 'That does not look like a valid ISBN.');
+    if (!isbn) fail(RpcErrorCode.BadRequest, 'That does not look like a valid ISBN.');
     try {
       return await this.isbnLookup.lookup(isbn);
     } catch (error) {
@@ -58,11 +59,11 @@ export class BooksService {
 
   async create(input: CreateBookPayload): Promise<BookDto> {
     const title = cleanText(input.title, 'Title', MAX_TITLE);
-    if (!title) fail('BAD_REQUEST', 'Please enter a title.');
+    if (!title) fail(RpcErrorCode.BadRequest, 'Please enter a title.');
     let isbn: string | null = null;
     if (input.isbn) {
       isbn = normalizeIsbn(input.isbn);
-      if (!isbn) fail('BAD_REQUEST', 'That does not look like a valid ISBN.');
+      if (!isbn) fail(RpcErrorCode.BadRequest, 'That does not look like a valid ISBN.');
     }
     const row = await this.repo.insert({
       groupId: input.caller.groupId,
@@ -82,7 +83,7 @@ export class BooksService {
     const clean: BookChanges = {};
     if (changes.title !== undefined) {
       clean.title = cleanText(changes.title, 'Title', MAX_TITLE);
-      if (!clean.title) fail('BAD_REQUEST', 'Please enter a title.');
+      if (!clean.title) fail(RpcErrorCode.BadRequest, 'Please enter a title.');
     }
     if (changes.authors !== undefined) clean.authors = cleanText(changes.authors, 'Authors', MAX_TITLE);
     if (changes.note !== undefined) clean.note = cleanNote(changes.note);
@@ -109,13 +110,13 @@ export class BooksService {
   private async findInGroup(caller: Caller, bookId: string): Promise<BookRow> {
     const book = UUID.test(bookId) ? await this.repo.findById(bookId) : undefined;
     // A book in another group is reported as missing, not forbidden.
-    if (!book || book.groupId !== caller.groupId) fail('NOT_FOUND', 'Book not found.');
+    if (!book || book.groupId !== caller.groupId) fail(RpcErrorCode.NotFound, 'Book not found.');
     return book;
   }
 
   private async findOwned(caller: Caller, bookId: string): Promise<BookRow> {
     const book = await this.findInGroup(caller, bookId);
-    if (book.ownerId !== caller.userId) fail('FORBIDDEN', 'Only the owner can change this book.');
+    if (book.ownerId !== caller.userId) fail(RpcErrorCode.Forbidden, 'Only the owner can change this book.');
     return book;
   }
 }

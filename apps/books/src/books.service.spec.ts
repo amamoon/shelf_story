@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { RpcException } from '@nestjs/microservices';
-import type { Caller } from '@shelf-story/contracts';
+import { RpcErrorCode, type Caller } from '@shelf-story/contracts';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { BookChanges, BooksRepository } from './books.repository.js';
 import { BooksService } from './books.service.js';
@@ -70,8 +70,8 @@ describe('BooksService', () => {
   });
 
   it('rejects an empty title or an invalid ISBN', async () => {
-    expect(await rpcCode(service.create({ caller: me, title: '  ', authors: '' }))).toBe('BAD_REQUEST');
-    expect(await rpcCode(service.create({ caller: me, title: 'X', authors: '', isbn: '123' }))).toBe('BAD_REQUEST');
+    expect(await rpcCode(service.create({ caller: me, title: '  ', authors: '' }))).toBe(RpcErrorCode.BadRequest);
+    expect(await rpcCode(service.create({ caller: me, title: 'X', authors: '', isbn: '123' }))).toBe(RpcErrorCode.BadRequest);
   });
 
   it('drops cover URLs that are not https', async () => {
@@ -88,18 +88,18 @@ describe('BooksService', () => {
 
   it('only lets the owner edit or remove a book', async () => {
     const book = await service.create({ caller: me, title: 'Dune', authors: '' });
-    expect(await rpcCode(service.update({ caller: friend, bookId: book.id, changes: { lendable: false } }))).toBe('FORBIDDEN');
-    expect(await rpcCode(service.remove(friend, book.id))).toBe('FORBIDDEN');
-    expect(await rpcCode(service.get(stranger, book.id))).toBe('NOT_FOUND');
+    expect(await rpcCode(service.update({ caller: friend, bookId: book.id, changes: { lendable: false } }))).toBe(RpcErrorCode.Forbidden);
+    expect(await rpcCode(service.remove(friend, book.id))).toBe(RpcErrorCode.Forbidden);
+    expect(await rpcCode(service.get(stranger, book.id))).toBe(RpcErrorCode.NotFound);
 
     const updated = await service.update({ caller: me, bookId: book.id, changes: { lendable: false, note: ' Signed copy ' } });
     expect(updated).toMatchObject({ lendable: false, note: 'Signed copy' });
     await service.remove(me, book.id);
-    expect(await rpcCode(service.get(me, book.id))).toBe('NOT_FOUND');
+    expect(await rpcCode(service.get(me, book.id))).toBe(RpcErrorCode.NotFound);
   });
 
   it('treats a malformed id as not found', async () => {
-    expect(await rpcCode(service.get(me, 'not-a-uuid'))).toBe('NOT_FOUND');
+    expect(await rpcCode(service.get(me, 'not-a-uuid'))).toBe(RpcErrorCode.NotFound);
   });
 
   it('looks up a valid ISBN and returns null if the lookup service is down', async () => {
@@ -108,6 +108,6 @@ describe('BooksService', () => {
       throw new Error('timeout');
     };
     expect(await service.lookupIsbn('9780441172719')).toBeNull();
-    expect(await rpcCode(service.lookupIsbn('nope'))).toBe('BAD_REQUEST');
+    expect(await rpcCode(service.lookupIsbn('nope'))).toBe(RpcErrorCode.BadRequest);
   });
 });

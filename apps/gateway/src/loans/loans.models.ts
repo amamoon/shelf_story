@@ -33,5 +33,5 @@ export class RequestLoanInput {
   @Field({ description: 'Proposed return date, YYYY-MM-DD.' })
   @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Please pick a return date.' })
   dueDate: string;
-  @Field(() => String, { nullable: true }) @IsOptional() @IsString() @MaxLength(500) message?: string | null;
+  @Field(() => String, { nullable: true }) @IsOptional() @IsString() @MaxLength(500) message?: string;
 }

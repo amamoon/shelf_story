@@ -22,7 +22,7 @@ export class Book {
     nullable: true,
     description: 'Return date (YYYY-MM-DD) if the book is currently lent out or promised to someone.',
   })
-  onLoanUntil?: string | null;
+  onLoanUntil?: string;
 }
 
 @ObjectType()
@@ -35,11 +35,11 @@ export class IsbnLookup {
 
 @InputType()
 export class AddBookInput {
-  @Field(() => String, { nullable: true }) @IsOptional() @IsString() @MaxLength(20) isbn?: string | null;
+  @Field(() => String, { nullable: true }) @IsOptional() @IsString() @MaxLength(20) isbn?: string;
   @Field() @IsString() @MaxLength(300) title: string;
   @Field({ defaultValue: '' }) @IsString() @MaxLength(300) authors: string;
-  @Field(() => String, { nullable: true }) @IsOptional() @IsString() @MaxLength(500) coverUrl?: string | null;
-  @Field(() => String, { nullable: true }) @IsOptional() @IsString() @MaxLength(1000) note?: string | null;
+  @Field(() => String, { nullable: true }) @IsOptional() @IsString() @MaxLength(500) coverUrl?: string;
+  @Field(() => String, { nullable: true }) @IsOptional() @IsString() @MaxLength(1000) note?: string;
   @Field({ defaultValue: true }) @IsBoolean() lendable: boolean;
 }
 
@@ -47,6 +47,6 @@ export class AddBookInput {
 export class UpdateBookInput {
   @Field({ nullable: true }) @IsOptional() @IsString() @MaxLength(300) title?: string;
   @Field({ nullable: true }) @IsOptional() @IsString() @MaxLength(300) authors?: string;
-  @Field(() => String, { nullable: true }) @IsOptional() @IsString() @MaxLength(1000) note?: string | null;
+  @Field(() => String, { nullable: true }) @IsOptional() @IsString() @MaxLength(1000) note?: string;
   @Field({ nullable: true }) @IsOptional() @IsBoolean() lendable?: boolean;
 }

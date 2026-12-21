@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { and, asc, eq, isNull } from 'drizzle-orm';
+import type { UserRole } from '@shelf-story/contracts';
 import { DATABASE, type AuthDatabase } from './db/database.js';
 import { groups, invites, users, type GroupRow, type InviteRow, type UserRow } from './db/schema.js';
 
@@ -8,7 +9,7 @@ export interface NewUser {
   email: string;
   name: string;
   passwordHash: string;
-  role: 'admin' | 'member';
+  role: UserRole;
 }
 
 export interface NewInvite {

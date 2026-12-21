@@ -5,7 +5,7 @@ export const BooksPatterns = {
   remove: { cmd: 'books.remove' },
   listByOwner: { cmd: 'books.listByOwner' },
   get: { cmd: 'books.get' },
-} as const;
+};
 
 export interface BookDto {
   id: string;
@@ -38,11 +38,11 @@ export interface Caller {
 
 export interface CreateBookPayload {
   caller: Caller;
-  isbn?: string | null;
+  isbn?: string;
   title: string;
   authors: string;
-  coverUrl?: string | null;
-  note?: string | null;
+  coverUrl?: string;
+  note?: string;
   lendable?: boolean;
 }
 
@@ -52,7 +52,7 @@ export interface UpdateBookPayload {
   changes: {
     title?: string;
     authors?: string;
-    note?: string | null;
+    note?: string;
     lendable?: boolean;
   };
 }

@@ -1,3 +1,4 @@
+import { UserRole } from '@shelf-story/contracts';
 import { eq } from 'drizzle-orm';
 import { loadConfig } from './config.js';
 import { createDatabase, runMigrations } from './db/database.js';
@@ -30,7 +31,7 @@ async function main() {
       email,
       name,
       passwordHash: await hashPassword(password),
-      role: 'admin',
+      role: UserRole.Admin,
     });
     console.log(`Created group "${groupName}" with admin ${email}.`);
   }

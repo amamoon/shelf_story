@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { gql } from '../api';
-import { BookCover } from '../components/BookList';
+import { BookCover, CoverSize } from '../components/BookList';
 
 interface Lookup {
   isbn: string;
@@ -77,7 +77,7 @@ export function AddBookPage() {
       {lookupState === 'missing' && <p className="muted">No details found for that ISBN. Fill them in below.</p>}
 
       <form onSubmit={save} className="form">
-        {coverUrl && <BookCover book={{ coverUrl, title }} size="large" />}
+        {coverUrl && <BookCover book={{ coverUrl, title }} size={CoverSize.Large} />}
         <label>
           Title
           <input required value={title} onChange={(e) => setTitle(e.target.value)} />

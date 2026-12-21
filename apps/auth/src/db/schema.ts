@@ -1,8 +1,9 @@
+import { UserRole } from '@shelf-story/contracts';
 import { pgSchema, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 
 export const authSchema = pgSchema('auth');
 
-export const userRole = authSchema.enum('user_role', ['admin', 'member']);
+export const userRole = authSchema.enum('user_role', UserRole);
 
 export const groups = authSchema.table('groups', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -18,7 +19,7 @@ export const users = authSchema.table('users', {
   email: text('email').notNull().unique(),
   name: text('name').notNull(),
   passwordHash: text('password_hash').notNull(),
-  role: userRole('role').notNull().default('member'),
+  role: userRole('role').notNull().default(UserRole.Member),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

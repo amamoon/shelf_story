@@ -1,16 +1,10 @@
+import { LoanStatus } from '@shelf-story/contracts';
 import { sql } from 'drizzle-orm';
 import { date, index, pgSchema, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 export const loansSchema = pgSchema('loans');
 
-export const loanStatus = loansSchema.enum('loan_status', [
-  'requested',
-  'approved',
-  'declined',
-  'cancelled',
-  'handed_over',
-  'returned',
-]);
+export const loanStatus = loansSchema.enum('loan_status', LoanStatus);
 
 export const loans = loansSchema.table(
   'loans',
@@ -20,7 +14,7 @@ export const loans = loansSchema.table(
     bookId: uuid('book_id').notNull(),
     ownerId: uuid('owner_id').notNull(),
     borrowerId: uuid('borrower_id').notNull(),
-    status: loanStatus('status').notNull().default('requested'),
+    status: loanStatus('status').notNull().default(LoanStatus.Requested),
     dueDate: date('due_date', { mode: 'string' }).notNull(),
     message: text('message'),
     requestedAt: timestamp('requested_at', { withTimezone: true }).notNull().defaultNow(),
