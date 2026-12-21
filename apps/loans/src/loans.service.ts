@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
-import { LoanStatus, RpcErrorCode, type Caller, type LoanDto, type RequestLoanPayload, type RpcErrorBody } from '@shelf-story/contracts';
+import { LoanStatus, RpcErrorCode, type Caller, type Loan, type RequestLoanPayload, type RpcErrorBody } from '@shelf-story/contracts';
 import { addDays, isIsoDate, todayIn } from './dates.js';
 import type { LoanRow } from './db/schema.js';
 import {
@@ -40,7 +40,7 @@ export class LoansService {
     return todayIn(this.clock.timeZone, this.clock.now());
   }
 
-  toDto(row: LoanRow): LoanDto {
+  toLoan(row: LoanRow): Loan {
     return {
       ...row,
       requestedAt: row.requestedAt.toISOString(),
@@ -51,7 +51,7 @@ export class LoansService {
     };
   }
 
-  async request({ caller, book, dueDate, message }: RequestLoanPayload): Promise<LoanDto> {
+  async request({ caller, book, dueDate, message }: RequestLoanPayload): Promise<Loan> {
     if (book.groupId !== caller.groupId) fail(RpcErrorCode.NotFound, 'Book not found.');
     if (book.ownerId === caller.userId) fail(RpcErrorCode.BadRequest, 'This is your own book.');
     if (!book.lendable) fail(RpcErrorCode.BadRequest, 'The owner is not lending this book.');
@@ -77,7 +77,7 @@ export class LoansService {
       dueDate,
       message: message?.trim().slice(0, 500) || null,
     });
-    return this.toDto(row);
+    return this.toLoan(row);
   }
 
   approve(caller: Caller, loanId: string) {
@@ -102,28 +102,28 @@ export class LoansService {
     return this.move(caller, loanId, Actor.Owner, LoanStatus.HandedOver, { status: LoanStatus.Returned, returnedAt: this.clock.now() });
   }
 
-  async listForUser(caller: Caller): Promise<LoanDto[]> {
+  async listForUser(caller: Caller): Promise<Loan[]> {
     const rows = await this.repo.listForUser(caller.groupId, caller.userId);
-    return rows.map((row) => this.toDto(row));
+    return rows.map((row) => this.toLoan(row));
   }
 
-  async activeForBooks(caller: Caller, bookIds: string[]): Promise<LoanDto[]> {
+  async activeForBooks(caller: Caller, bookIds: string[]): Promise<Loan[]> {
     const ids = bookIds.filter((id) => UUID.test(id));
     const rows = await this.repo.findByBooks(ids, ACTIVE_STATUSES);
-    return rows.filter((row) => row.groupId === caller.groupId).map((row) => this.toDto(row));
+    return rows.filter((row) => row.groupId === caller.groupId).map((row) => this.toLoan(row));
   }
 
-  async activeForBorrower(caller: Caller, borrowerId: string): Promise<LoanDto[]> {
+  async activeForBorrower(caller: Caller, borrowerId: string): Promise<Loan[]> {
     if (!UUID.test(borrowerId)) return [];
     const rows = await this.repo.findByBorrower(caller.groupId, borrowerId, ACTIVE_STATUSES);
-    return rows.map((row) => this.toDto(row));
+    return rows.map((row) => this.toLoan(row));
   }
 
-  async myOpenForBook(caller: Caller, bookId: string): Promise<LoanDto | null> {
+  async myOpenForBook(caller: Caller, bookId: string): Promise<Loan | null> {
     if (!UUID.test(bookId)) return null;
     const rows = await this.repo.findByBooks([bookId], OPEN_STATUSES);
     const mine = rows.find((row) => row.borrowerId === caller.userId);
-    return mine ? this.toDto(mine) : null;
+    return mine ? this.toLoan(mine) : null;
   }
 
   private async move(
@@ -133,7 +133,7 @@ export class LoansService {
     from: LoanRow['status'],
     changes: LoanChanges,
     check?: (loan: LoanRow) => Promise<void>,
-  ): Promise<LoanDto> {
+  ): Promise<Loan> {
     const loan = UUID.test(loanId) ? await this.repo.findById(loanId) : undefined;
     if (!loan || loan.groupId !== caller.groupId) fail(RpcErrorCode.NotFound, 'Loan not found.');
     const allowedUser = actor === Actor.Owner ? loan.ownerId : loan.borrowerId;
@@ -145,7 +145,7 @@ export class LoansService {
 
     const updated = await this.repo.transition(loan.id, from, changes);
     if (!updated) fail(RpcErrorCode.Conflict, 'Something changed in the meantime. Refresh and try again.');
-    return this.toDto(updated);
+    return this.toLoan(updated);
   }
 
   private async ensureBookFree(loan: LoanRow): Promise<void> {

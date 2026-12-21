@@ -6,13 +6,11 @@ import {
   type AuthResult,
   type CreateInvitePayload,
   type GetUserPayload,
-  type InviteDto,
-  type InvitePreviewDto,
   type LoginPayload,
   type PreviewInvitePayload,
   type RegisterPayload,
-  type UserDto,
 } from '@shelf-story/contracts';
+import type * as contracts from '@shelf-story/contracts';
 import { send } from '../common/rpc.js';
 import { AUTH_SERVICE } from '../common/services.js';
 import { GATEWAY_CONFIG, type GatewayConfig } from '../config.js';
@@ -39,19 +37,19 @@ export class AuthResolver {
 
   @Query(() => InvitePreview)
   invite(@Args('token') token: string) {
-    return send<InvitePreviewDto, PreviewInvitePayload>(this.authService, AuthPatterns.previewInvite, { token });
+    return send<contracts.InvitePreview, PreviewInvitePayload>(this.authService, AuthPatterns.previewInvite, { token });
   }
 
   @Query(() => User)
   @UseGuards(GqlAuthGuard)
   me(@CurrentUser() user: RequestUser) {
-    return send<UserDto, GetUserPayload>(this.authService, AuthPatterns.getUser, { userId: user.userId });
+    return send<contracts.User, GetUserPayload>(this.authService, AuthPatterns.getUser, { userId: user.userId });
   }
 
   @Mutation(() => Invite, { description: 'Admin only. Creates a one-time invite link.' })
   @UseGuards(GqlAuthGuard)
   async createInvite(@CurrentUser() user: RequestUser): Promise<Invite> {
-    const invite = await send<InviteDto, CreateInvitePayload>(this.authService, AuthPatterns.createInvite, {
+    const invite = await send<contracts.Invite, CreateInvitePayload>(this.authService, AuthPatterns.createInvite, {
       userId: user.userId,
     });
     return {

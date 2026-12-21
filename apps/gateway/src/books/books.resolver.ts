@@ -7,21 +7,18 @@ import {
   LoansPatterns,
   type ActiveLoansForBooksPayload,
   type ActiveLoansForBorrowerPayload,
-  type LoanDto,
   type MyOpenLoanForBookPayload,
-  type BookDto,
   type Caller,
   type CreateBookPayload,
   type GetBookPayload,
   type GetUserPayload,
-  type IsbnLookupDto,
   type ListBooksByOwnerPayload,
   type ListMembersPayload,
   type LookupIsbnPayload,
   type RemoveBookPayload,
   type UpdateBookPayload,
-  type UserDto,
 } from '@shelf-story/contracts';
+import type * as contracts from '@shelf-story/contracts';
 import { GraphQLError } from 'graphql';
 import { CurrentUser, GqlAuthGuard } from '../auth/gql-auth.guard.js';
 import type { RequestUser } from '../auth/jwt.strategy.js';
@@ -31,7 +28,7 @@ import { Loan } from '../loans/loans.models.js';
 import { AddBookInput, Book, IsbnLookup, Member, UpdateBookInput } from './books.models.js';
 
 const caller = (user: RequestUser): Caller => ({ userId: user.userId, groupId: user.groupId });
-const toMember = (user: UserDto): Member => ({ id: user.id, name: user.name });
+const toMember = (user: contracts.User): Member => ({ id: user.id, name: user.name });
 
 @Resolver(() => Book)
 @UseGuards(GqlAuthGuard)
@@ -42,8 +39,8 @@ export class BooksResolver {
     @Inject(LOANS_SERVICE) private readonly loans: ClientProxy,
   ) {}
 
-  private async withLoanInfo(user: RequestUser, books: BookDto[]): Promise<Book[]> {
-    const active = await send<LoanDto[], ActiveLoansForBooksPayload>(this.loans, LoansPatterns.activeForBooks, {
+  private async withLoanInfo(user: RequestUser, books: contracts.Book[]): Promise<Book[]> {
+    const active = await send<contracts.Loan[], ActiveLoansForBooksPayload>(this.loans, LoansPatterns.activeForBooks, {
       caller: caller(user),
       bookIds: books.map((b) => b.id),
     });
@@ -55,13 +52,13 @@ export class BooksResolver {
   }
 
   private async borrowedBy(user: RequestUser, borrowerId: string): Promise<Book[]> {
-    const loans = await send<LoanDto[], ActiveLoansForBorrowerPayload>(this.loans, LoansPatterns.activeForBorrower, {
+    const loans = await send<contracts.Loan[], ActiveLoansForBorrowerPayload>(this.loans, LoansPatterns.activeForBorrower, {
       caller: caller(user),
       borrowerId,
     });
     const books = await Promise.all(
       loans.map((loan) =>
-        send<BookDto, GetBookPayload>(this.books, BooksPatterns.get, { caller: caller(user), bookId: loan.bookId }).then(
+        send<contracts.Book, GetBookPayload>(this.books, BooksPatterns.get, { caller: caller(user), bookId: loan.bookId }).then(
           (book): Book => ({ ...book, onLoanUntil: loan.dueDate, borrowerId, onBorrowersShelf: true }),
           () => null,
         ),
@@ -72,7 +69,7 @@ export class BooksResolver {
 
   @Query(() => [Member], { description: 'Everyone in your group, including you.' })
   async members(@CurrentUser() user: RequestUser): Promise<Member[]> {
-    const users = await send<UserDto[], ListMembersPayload>(this.auth, AuthPatterns.listMembers, {
+    const users = await send<contracts.User[], ListMembersPayload>(this.auth, AuthPatterns.listMembers, {
       groupId: user.groupId,
     });
     return users.map(toMember);
@@ -86,7 +83,7 @@ export class BooksResolver {
   @Query(() => [Book], { description: "A group member's books." })
   async shelf(@CurrentUser() user: RequestUser, @Args('ownerId', { type: () => ID }) ownerId: string) {
     const [owned, borrowed] = await Promise.all([
-      send<BookDto[], ListBooksByOwnerPayload>(this.books, BooksPatterns.listByOwner, { caller: caller(user), ownerId }),
+      send<contracts.Book[], ListBooksByOwnerPayload>(this.books, BooksPatterns.listByOwner, { caller: caller(user), ownerId }),
       this.borrowedBy(user, ownerId),
     ]);
     return [...(await this.withLoanInfo(user, owned)), ...borrowed];
@@ -94,19 +91,19 @@ export class BooksResolver {
 
   @Query(() => Book)
   async book(@CurrentUser() user: RequestUser, @Args('id', { type: () => ID }) id: string) {
-    const book = await send<BookDto, GetBookPayload>(this.books, BooksPatterns.get, { caller: caller(user), bookId: id });
+    const book = await send<contracts.Book, GetBookPayload>(this.books, BooksPatterns.get, { caller: caller(user), bookId: id });
     const [withInfo] = await this.withLoanInfo(user, [book]);
     return withInfo;
   }
 
   @Query(() => IsbnLookup, { nullable: true, description: 'Details for an ISBN, or null if none were found.' })
   lookupIsbn(@Args('isbn') isbn: string) {
-    return send<IsbnLookupDto | null, LookupIsbnPayload>(this.books, BooksPatterns.lookupIsbn, { isbn });
+    return send<contracts.IsbnLookup | null, LookupIsbnPayload>(this.books, BooksPatterns.lookupIsbn, { isbn });
   }
 
   @Mutation(() => Book)
   addBook(@CurrentUser() user: RequestUser, @Args('input') input: AddBookInput) {
-    return send<BookDto, CreateBookPayload>(this.books, BooksPatterns.create, { caller: caller(user), ...input });
+    return send<contracts.Book, CreateBookPayload>(this.books, BooksPatterns.create, { caller: caller(user), ...input });
   }
 
   @Mutation(() => Book)
@@ -115,7 +112,7 @@ export class BooksResolver {
     @Args('id', { type: () => ID }) id: string,
     @Args('input') input: UpdateBookInput,
   ) {
-    return send<BookDto, UpdateBookPayload>(this.books, BooksPatterns.update, {
+    return send<contracts.Book, UpdateBookPayload>(this.books, BooksPatterns.update, {
       caller: caller(user),
       bookId: id,
       changes: input,
@@ -124,7 +121,7 @@ export class BooksResolver {
 
   @Mutation(() => Boolean)
   async removeBook(@CurrentUser() user: RequestUser, @Args('id', { type: () => ID }) id: string) {
-    const active = await send<LoanDto[], ActiveLoansForBooksPayload>(this.loans, LoansPatterns.activeForBooks, {
+    const active = await send<contracts.Loan[], ActiveLoansForBooksPayload>(this.loans, LoansPatterns.activeForBooks, {
       caller: caller(user),
       bookIds: [id],
     });
@@ -138,13 +135,13 @@ export class BooksResolver {
 
   @ResolveField(() => Member)
   async owner(@Parent() book: Book): Promise<Member> {
-    return toMember(await send<UserDto, GetUserPayload>(this.auth, AuthPatterns.getUser, { userId: book.ownerId }));
+    return toMember(await send<contracts.User, GetUserPayload>(this.auth, AuthPatterns.getUser, { userId: book.ownerId }));
   }
 
   @ResolveField(() => Member, { nullable: true, description: 'Who has this book, or has been promised it, if it is lent out.' })
   async borrower(@Parent() book: Book): Promise<Member | null> {
     if (!book.borrowerId) return null;
-    return toMember(await send<UserDto, GetUserPayload>(this.auth, AuthPatterns.getUser, { userId: book.borrowerId }));
+    return toMember(await send<contracts.User, GetUserPayload>(this.auth, AuthPatterns.getUser, { userId: book.borrowerId }));
   }
 
   @ResolveField(() => Boolean, {
@@ -156,7 +153,7 @@ export class BooksResolver {
 
   @ResolveField(() => Loan, { nullable: true, description: 'Your own open request or loan for this book, if any.' })
   myLoan(@Parent() book: Book, @CurrentUser() user: RequestUser) {
-    return send<LoanDto | null, MyOpenLoanForBookPayload>(this.loans, LoansPatterns.myOpenForBook, {
+    return send<contracts.Loan | null, MyOpenLoanForBookPayload>(this.loans, LoansPatterns.myOpenForBook, {
       caller: caller(user),
       bookId: book.id,
     });

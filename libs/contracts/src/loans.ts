@@ -26,7 +26,7 @@ export enum LoanStatus {
   Returned = 'returned',
 }
 
-export interface LoanDto {
+export interface Loan {
   id: string;
   groupId: string;
   bookId: string;

@@ -1,17 +1,17 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { RpcException } from '@nestjs/microservices';
 import type {
-  BookDto,
+  Book,
   Caller,
   CreateBookPayload,
-  IsbnLookupDto,
+  IsbnLookup,
   RpcErrorBody,
   UpdateBookPayload,
 } from '@shelf-story/contracts';
 import { RpcErrorCode } from '@shelf-story/contracts';
 import { BOOKS_REPOSITORY, type BookChanges, type BooksRepository } from './books.repository.js';
 import type { BookRow } from './db/schema.js';
-import { ISBN_LOOKUP, normalizeIsbn, type IsbnLookup } from './isbn.js';
+import { ISBN_LOOKUP, normalizeIsbn, type IsbnLookupClient } from './isbn.js';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_TITLE = 300;
@@ -21,7 +21,7 @@ function fail(code: RpcErrorCode, message: string): never {
   throw new RpcException({ code, message } satisfies RpcErrorBody);
 }
 
-export function toBookDto(row: BookRow): BookDto {
+export function toBook(row: BookRow): Book {
   return { ...row, createdAt: row.createdAt.toISOString() };
 }
 
@@ -42,10 +42,10 @@ export class BooksService {
 
   constructor(
     @Inject(BOOKS_REPOSITORY) private readonly repo: BooksRepository,
-    @Inject(ISBN_LOOKUP) private readonly isbnLookup: IsbnLookup,
+    @Inject(ISBN_LOOKUP) private readonly isbnLookup: IsbnLookupClient,
   ) {}
 
-  async lookupIsbn(input: string): Promise<IsbnLookupDto | null> {
+  async lookupIsbn(input: string): Promise<IsbnLookup | null> {
     const isbn = normalizeIsbn(input);
     if (!isbn) fail(RpcErrorCode.BadRequest, 'That does not look like a valid ISBN.');
     try {
@@ -57,7 +57,7 @@ export class BooksService {
     }
   }
 
-  async create(input: CreateBookPayload): Promise<BookDto> {
+  async create(input: CreateBookPayload): Promise<Book> {
     const title = cleanText(input.title, 'Title', MAX_TITLE);
     if (!title) fail(RpcErrorCode.BadRequest, 'Please enter a title.');
     let isbn: string | null = null;
@@ -75,10 +75,10 @@ export class BooksService {
       note: cleanNote(input.note),
       lendable: input.lendable ?? true,
     });
-    return toBookDto(row);
+    return toBook(row);
   }
 
-  async update({ caller, bookId, changes }: UpdateBookPayload): Promise<BookDto> {
+  async update({ caller, bookId, changes }: UpdateBookPayload): Promise<Book> {
     await this.findOwned(caller, bookId);
     const clean: BookChanges = {};
     if (changes.title !== undefined) {
@@ -88,7 +88,7 @@ export class BooksService {
     if (changes.authors !== undefined) clean.authors = cleanText(changes.authors, 'Authors', MAX_TITLE);
     if (changes.note !== undefined) clean.note = cleanNote(changes.note);
     if (changes.lendable !== undefined) clean.lendable = changes.lendable;
-    return toBookDto(await this.repo.update(bookId, clean));
+    return toBook(await this.repo.update(bookId, clean));
   }
 
   async remove(caller: Caller, bookId: string): Promise<boolean> {
@@ -97,14 +97,14 @@ export class BooksService {
     return true;
   }
 
-  async listByOwner(caller: Caller, ownerId: string): Promise<BookDto[]> {
+  async listByOwner(caller: Caller, ownerId: string): Promise<Book[]> {
     if (!UUID.test(ownerId)) return [];
     const rows = await this.repo.listByOwner(caller.groupId, ownerId);
-    return rows.map(toBookDto);
+    return rows.map(toBook);
   }
 
-  async get(caller: Caller, bookId: string): Promise<BookDto> {
-    return toBookDto(await this.findInGroup(caller, bookId));
+  async get(caller: Caller, bookId: string): Promise<Book> {
+    return toBook(await this.findInGroup(caller, bookId));
   }
 
   private async findInGroup(caller: Caller, bookId: string): Promise<BookRow> {

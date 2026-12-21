@@ -5,16 +5,14 @@ import {
   AuthPatterns,
   BooksPatterns,
   LoansPatterns,
-  type BookDto,
   type Caller,
   type GetBookPayload,
   type GetUserPayload,
   type ListLoansForUserPayload,
   type LoanActionPayload,
-  type LoanDto,
   type RequestLoanPayload,
-  type UserDto,
 } from '@shelf-story/contracts';
+import type * as contracts from '@shelf-story/contracts';
 import { CurrentUser, GqlAuthGuard } from '../auth/gql-auth.guard.js';
 import type { RequestUser } from '../auth/jwt.strategy.js';
 import { Book, Member } from '../books/books.models.js';
@@ -35,16 +33,16 @@ export class LoansResolver {
 
   @Query(() => [Loan], { description: 'Loans where you are the owner or the borrower, newest first.' })
   myLoans(@CurrentUser() user: RequestUser) {
-    return send<LoanDto[], ListLoansForUserPayload>(this.loans, LoansPatterns.listForUser, { caller: caller(user) });
+    return send<contracts.Loan[], ListLoansForUserPayload>(this.loans, LoansPatterns.listForUser, { caller: caller(user) });
   }
 
   @Mutation(() => Loan, { description: 'Ask to borrow a book, proposing a return date.' })
   async requestLoan(@CurrentUser() user: RequestUser, @Args('input') input: RequestLoanInput) {
-    const book = await send<BookDto, GetBookPayload>(this.books, BooksPatterns.get, {
+    const book = await send<contracts.Book, GetBookPayload>(this.books, BooksPatterns.get, {
       caller: caller(user),
       bookId: input.bookId,
     });
-    return send<LoanDto, RequestLoanPayload>(this.loans, LoansPatterns.request, {
+    return send<contracts.Loan, RequestLoanPayload>(this.loans, LoansPatterns.request, {
       caller: caller(user),
       book: { id: book.id, ownerId: book.ownerId, groupId: book.groupId, lendable: book.lendable },
       dueDate: input.dueDate,
@@ -78,8 +76,8 @@ export class LoansResolver {
   }
 
   @ResolveField(() => Book, { nullable: true, description: 'Null if the owner has since removed the book.' })
-  async book(@Parent() loan: Loan, @CurrentUser() user: RequestUser): Promise<BookDto | null> {
-    return send<BookDto, GetBookPayload>(this.books, BooksPatterns.get, {
+  async book(@Parent() loan: Loan, @CurrentUser() user: RequestUser): Promise<contracts.Book | null> {
+    return send<contracts.Book, GetBookPayload>(this.books, BooksPatterns.get, {
       caller: caller(user),
       bookId: loan.bookId,
     }).catch(() => null);
@@ -101,11 +99,11 @@ export class LoansResolver {
   }
 
   private act(pattern: { cmd: string }, user: RequestUser, loanId: string) {
-    return send<LoanDto, LoanActionPayload>(this.loans, pattern, { caller: caller(user), loanId });
+    return send<contracts.Loan, LoanActionPayload>(this.loans, pattern, { caller: caller(user), loanId });
   }
 
   private async member(userId: string): Promise<Member> {
-    const u = await send<UserDto, GetUserPayload>(this.auth, AuthPatterns.getUser, { userId });
+    const u = await send<contracts.User, GetUserPayload>(this.auth, AuthPatterns.getUser, { userId });
     return { id: u.id, name: u.name };
   }
 }
