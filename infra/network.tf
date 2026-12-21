@@ -1,4 +1,3 @@
-# Uses the default VPC that every AWS account has, to keep things small.
 data "aws_vpc" "default" {
   default = true
 }
@@ -14,8 +13,6 @@ data "aws_subnets" "default" {
   }
 }
 
-# Only HTTP (for the HTTPS certificate challenge and redirect) and HTTPS are open.
-# There is no SSH: you reach the server with AWS Systems Manager Session Manager.
 resource "aws_security_group" "web" {
   name        = "shelf-story-web"
   description = "Shelf Story web traffic"

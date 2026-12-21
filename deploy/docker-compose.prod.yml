@@ -1,4 +1,3 @@
-# Runs on the EC2 server. deploy.sh sets IMAGE and the secrets in .env next to this file.
 x-service: &service
   image: ${IMAGE}
   restart: unless-stopped

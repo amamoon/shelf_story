@@ -40,7 +40,6 @@ export class LoansResolver {
 
   @Mutation(() => Loan, { description: 'Ask to borrow a book, proposing a return date.' })
   async requestLoan(@CurrentUser() user: RequestUser, @Args('input') input: RequestLoanInput) {
-    // The gateway fetches the book (scoped to the caller's group) so the loans service can check it.
     const book = await send<BookDto, GetBookPayload>(this.books, BooksPatterns.get, {
       caller: caller(user),
       bookId: input.bookId,

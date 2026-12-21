@@ -7,7 +7,6 @@ export interface Book {
   coverUrl: string | null;
   note: string | null;
   lendable: boolean;
-  /** YYYY-MM-DD if lent out or promised to someone. */
   onLoanUntil: string | null;
 }
 

@@ -10,7 +10,6 @@ const dist = (app: string, file = 'main.js') => path.join(root, 'apps', app, 'di
 async function resetDatabase() {
   const url = new URL(E2E_DATABASE_URL);
   const dbName = url.pathname.slice(1);
-  // Create the database if needed, connecting to the default one first.
   const admin = new pg.Client({ connectionString: E2E_DATABASE_URL.replace(`/${dbName}`, '/postgres') });
   await admin.connect();
   const exists = await admin.query('select 1 from pg_database where datname = $1', [dbName]);
@@ -41,9 +40,7 @@ async function waitForGateway() {
         body: JSON.stringify({ query: '{ invite(token: "ping") { valid } }' }),
       });
       if (res.ok) return;
-    } catch {
-      // not up yet
-    }
+    } catch {}
     await new Promise((r) => setTimeout(r, 300));
   }
   throw new Error('Gateway did not start within 30s');

@@ -11,7 +11,6 @@ export function loadConfig() {
     databaseUrl: required('DATABASE_URL'),
     host: process.env.LOANS_SERVICE_HOST ?? '127.0.0.1',
     port: Number(process.env.LOANS_SERVICE_PORT ?? 4003),
-    /** Used to decide what "today" is for due dates and overdue badges. */
     timeZone: process.env.APP_TIME_ZONE ?? 'UTC',
   };
 }

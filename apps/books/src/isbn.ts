@@ -1,6 +1,5 @@
 import type { IsbnLookupDto } from '@shelf-story/contracts';
 
-/** Strips spaces and dashes. Returns null unless what is left is a valid ISBN-10 or ISBN-13. */
 export function normalizeIsbn(input: string): string | null {
   const isbn = input.replace(/[\s-]/g, '').toUpperCase();
   if (/^\d{9}[\dX]$/.test(isbn)) {
@@ -27,7 +26,6 @@ interface OpenLibraryBook {
   cover?: { small?: string; medium?: string; large?: string };
 }
 
-/** Shapes one entry of the Open Library Books API (jscmd=data) into what the add-book form needs. */
 export function fromOpenLibrary(isbn: string, book: OpenLibraryBook | undefined): IsbnLookupDto | null {
   if (!book?.title) return null;
   return {
@@ -38,10 +36,6 @@ export function fromOpenLibrary(isbn: string, book: OpenLibraryBook | undefined)
   };
 }
 
-/**
- * Looks books up in Open Library (free, no API key).
- * https://openlibrary.org/dev/docs/api/books
- */
 export class OpenLibraryIsbnLookup implements IsbnLookup {
   constructor(private readonly fetchImpl: typeof fetch = fetch) {}
 

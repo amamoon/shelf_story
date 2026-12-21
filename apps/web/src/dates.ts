@@ -8,7 +8,6 @@ export function formatDate(isoDate: string): string {
   });
 }
 
-/** Local calendar date, n days from today, as YYYY-MM-DD (for <input type="date">). */
 export function daysFromToday(n: number, today = new Date()): string {
   const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + n);
   const pad = (x: number) => String(x).padStart(2, '0');

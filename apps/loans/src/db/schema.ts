@@ -1,7 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { date, index, pgSchema, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
-/** The loans service owns every table in the `loans` Postgres schema and nothing outside it. */
 export const loansSchema = pgSchema('loans');
 
 export const loanStatus = loansSchema.enum('loan_status', [
@@ -13,10 +12,6 @@ export const loanStatus = loansSchema.enum('loan_status', [
   'returned',
 ]);
 
-/**
- * One borrow request and everything that happens to it.
- * book_id, owner_id and borrower_id point into other services, so there are no foreign keys.
- */
 export const loans = loansSchema.table(
   'loans',
   {

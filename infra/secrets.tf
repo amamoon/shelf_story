@@ -12,7 +12,6 @@ locals {
   site_address = var.domain_name != "" ? var.domain_name : "${replace(aws_eip.app.public_ip, ".", "-")}.sslip.io"
 }
 
-# Standard SSM parameters are free. deploy.sh reads them on the server.
 resource "aws_ssm_parameter" "postgres_password" {
   name  = "/shelf-story/postgres_password"
   type  = "SecureString"

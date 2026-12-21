@@ -9,7 +9,6 @@ export class GqlError extends Error {
   }
 }
 
-/** One signed-in (or anonymous) person talking to the gateway. */
 export class Client {
   constructor(private token?: string) {}
 
@@ -27,7 +26,6 @@ export class Client {
     return body.data as T;
   }
 
-  /** Runs the query and returns the error code it fails with. */
   async errorCode(query: string, variables?: Record<string, unknown>): Promise<string | undefined> {
     try {
       await this.gql(query, variables);
@@ -47,7 +45,6 @@ export class Client {
   }
 }
 
-/** Has `admin` invite a new member and returns them signed in. */
 export async function invite(admin: Client, name: string, email: string): Promise<Client> {
   const { createInvite } = await admin.gql<{ createInvite: { token: string } }>(`mutation { createInvite { token } }`);
   const { register } = await new Client().gql<{ register: { token: string } }>(

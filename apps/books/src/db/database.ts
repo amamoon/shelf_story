@@ -19,7 +19,6 @@ export function createDatabase(url: string): { db: BooksDatabase; pool: pg.Pool 
   return { db: drizzle(pool, { schema }), pool };
 }
 
-/** Applies any SQL files in apps/books/drizzle that have not run yet. */
 export async function runMigrations(db: BooksDatabase): Promise<void> {
   await migrate(db, {
     migrationsFolder,

@@ -18,10 +18,6 @@ export interface NewInvite {
   expiresAt: Date;
 }
 
-/**
- * Everything the auth service needs from storage. AuthService depends on this
- * interface so unit tests can swap in an in-memory version.
- */
 export interface AuthRepository {
   findUserByEmail(email: string): Promise<UserRow | undefined>;
   findUserById(id: string): Promise<UserRow | undefined>;
@@ -29,7 +25,6 @@ export interface AuthRepository {
   listUsersInGroup(groupId: string): Promise<UserRow[]>;
   findInvite(token: string): Promise<InviteRow | undefined>;
   createInvite(invite: NewInvite): Promise<InviteRow>;
-  /** Creates the user and spends the invite in one transaction. Returns undefined if the invite was already used. */
   createUserFromInvite(user: NewUser, inviteToken: string): Promise<UserRow | undefined>;
 }
 

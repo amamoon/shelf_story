@@ -8,7 +8,6 @@ resource "aws_ecr_repository" "app" {
   }
 }
 
-# Keep the last 10 images so storage stays tiny.
 resource "aws_ecr_lifecycle_policy" "app" {
   repository = aws_ecr_repository.app.name
   policy = jsonencode({

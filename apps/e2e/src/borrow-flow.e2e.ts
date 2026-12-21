@@ -6,10 +6,10 @@ const BOOK = `id title onLoanUntil myLoan { id status }`;
 const LOANS = `myLoans { id status dueDate overdue iAmOwner book { id title } borrower { name } owner { name } }`;
 
 describe('borrowing a book, end to end', () => {
-  let ada: Client; // admin and book owner
+  let ada: Client;
   let sam: Client;
   let bea: Client;
-  let otto: Client; // admin of a different group
+  let otto: Client;
   let bookId: string;
 
   beforeAll(async () => {
@@ -49,23 +49,18 @@ describe('borrowing a book, end to end', () => {
     expect(samLoan).toMatchObject({ status: 'requested', dueDate });
     const { requestLoan: beaLoan } = await bea.gql(request, { input: { bookId, dueDate: isoDaysFromNow(30) } });
 
-    // Sam sees his own request on the book page.
     const { book: samView } = await sam.gql(`query($id: ID!) { book(id: $id) { ${BOOK} } }`, { id: bookId });
     expect(samView.myLoan).toEqual({ id: samLoan.id, status: 'requested' });
 
-    // Ada sees both requests for her book.
     const { myLoans: adaLoans } = await ada.gql(`{ ${LOANS} }`);
     expect(adaLoans.filter((l: { status: string }) => l.status === 'requested')).toHaveLength(2);
     expect(adaLoans.every((l: { iAmOwner: boolean }) => l.iAmOwner)).toBe(true);
 
-    // Only the owner can approve.
     expect(await sam.errorCode(`mutation($id: ID!) { approveLoan(id: $id) { id } }`, { id: samLoan.id })).toBe('FORBIDDEN');
 
     await ada.gql(`mutation($id: ID!) { approveLoan(id: $id) { status } }`, { id: samLoan.id });
-    // One copy, one borrower at a time.
     expect(await ada.errorCode(`mutation($id: ID!) { approveLoan(id: $id) { id } }`, { id: beaLoan.id })).toBe('CONFLICT');
 
-    // Everyone now sees it as on loan; it cannot be removed meanwhile.
     const { book: beaView } = await bea.gql(`query($id: ID!) { book(id: $id) { ${BOOK} } }`, { id: bookId });
     expect(beaView.onLoanUntil).toBe(dueDate);
     expect(await ada.errorCode(`mutation($id: ID!) { removeBook(id: $id) }`, { id: bookId })).toBe('CONFLICT');
@@ -80,7 +75,6 @@ describe('borrowing a book, end to end', () => {
     const { book: after } = await bea.gql(`query($id: ID!) { book(id: $id) { ${BOOK} } }`, { id: bookId });
     expect(after.onLoanUntil).toBeNull();
 
-    // With the book back, Bea's waiting request can be approved.
     const { approveLoan } = await ada.gql(`mutation($id: ID!) { approveLoan(id: $id) { status } }`, { id: beaLoan.id });
     expect(approveLoan.status).toBe('approved');
   });

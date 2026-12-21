@@ -1,6 +1,5 @@
 import type { Caller } from './books.js';
 
-/** Messages the loans service answers over NestJS TCP transport. */
 export const LoansPatterns = {
   request: { cmd: 'loans.request' },
   approve: { cmd: 'loans.approve' },
@@ -26,18 +25,15 @@ export interface LoanDto {
   ownerId: string;
   borrowerId: string;
   status: LoanStatus;
-  /** The return date the borrower proposed and the owner accepted, as YYYY-MM-DD. */
   dueDate: string;
   message: string | null;
   requestedAt: string;
   decidedAt: string | null;
   handedOverAt: string | null;
   returnedAt: string | null;
-  /** True when the book is with the borrower and the due date has passed. */
   overdue: boolean;
 }
 
-/** The gateway looks the book up first and passes what the loans service needs to check. */
 export interface RequestLoanPayload {
   caller: Caller;
   book: { id: string; ownerId: string; groupId: string; lendable: boolean };

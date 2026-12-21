@@ -1,4 +1,3 @@
-# Caddy gets and renews the HTTPS certificate for SITE_ADDRESS automatically.
 {$SITE_ADDRESS} {
 	encode gzip
 

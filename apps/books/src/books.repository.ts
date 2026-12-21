@@ -5,7 +5,6 @@ import { books, type BookRow, type NewBookRow } from './db/schema.js';
 
 export type BookChanges = Partial<Pick<BookRow, 'title' | 'authors' | 'note' | 'lendable'>>;
 
-/** Storage the books service needs. Unit tests use an in-memory version. */
 export interface BooksRepository {
   insert(book: NewBookRow): Promise<BookRow>;
   findById(id: string): Promise<BookRow | undefined>;
